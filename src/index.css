@@ -1,25 +1,16 @@
 @import "tailwindcss";
 
-/* Палитра Coolors «Deep Sea Blue» + акцент «Tropical Sunrise» */
+/* Палитра Coolors: a1cca5 · 8fb996 · 709775 · 415d43 · 111d13 */
 @theme {
-  --color-abyss: #001233;
-  --color-deep: #001845;
-  --color-navy: #002855;
-  --color-ocean: #023e7d;
-  --color-cobalt: #0353a4;
-  --color-azure: #0466c8;
-  --color-slate-deep: #33415c;
-  --color-slate: #5c677d;
-  --color-mist: #7d8597;
-  --color-fog: #979dac;
-  --color-sunrise: #ff9f1c;
-  --color-amber: #ffbf69;
-  --color-teal: #2ec4b6;
-  --color-ice: #cbf3f0;
+  --color-ink: #111d13;
+  --color-forest: #415d43;
+  --color-moss: #709775;
+  --color-sage: #8fb996;
+  --color-mint: #a1cca5;
 }
 
 body {
-  background: var(--color-abyss);
-  color: #ffffff;
+  background: var(--color-ink);
+  color: var(--color-mint);
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
