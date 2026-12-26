@@ -1,12 +1,12 @@
 @import "tailwindcss";
 
-/* Палитра Coolors: a1cca5 · 8fb996 · 709775 · 415d43 · 111d13 */
+/* Палитра Coolors: f8f9fa · e9ecef · dee2e6 · ced4da · adb5bd · 6c757d · 495057 · 343a40 · 212529 */
 @theme {
-  --color-ink: #111d13;
-  --color-forest: #415d43;
-  --color-moss: #709775;
-  --color-sage: #8fb996;
-  --color-mint: #a1cca5;
+  --color-ink: #212529;
+  --color-forest: #343a40;
+  --color-moss: #495057;
+  --color-sage: #adb5bd;
+  --color-mint: #dee2e6;
 }
 
 body {
