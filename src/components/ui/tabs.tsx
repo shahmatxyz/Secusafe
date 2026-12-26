@@ -12,7 +12,7 @@ type Props<T extends string> = {
 export function Tabs<T extends string>({ tabs, value, onChange, children }: Props<T>) {
   return (
     <div>
-      <div role="tablist" className="inline-flex gap-1 rounded-xl border border-cobalt/40 bg-navy/70 p-1">
+      <div role="tablist" className="inline-flex gap-1 rounded-xl border border-moss/40 bg-forest/70 p-1">
         {tabs.map((t) => (
           <button
             key={t.id}
@@ -21,7 +21,7 @@ export function Tabs<T extends string>({ tabs, value, onChange, children }: Prop
             onClick={() => onChange(t.id)}
             className={[
               'rounded-lg px-4 py-2 text-sm font-medium transition',
-              value === t.id ? 'bg-azure text-white shadow' : 'text-fog hover:text-white',
+              value === t.id ? 'bg-sage text-ink shadow' : 'text-sage hover:text-mint',
             ].join(' ')}
           >
             {t.label}

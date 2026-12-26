@@ -89,28 +89,28 @@ export default function App() {
 
   return (
     <div className="min-h-screen">
-      <header className="border-b border-cobalt/30 bg-deep/80">
+      <header className="border-b border-moss/30 bg-ink/80">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
           <div>
-            <p className="text-lg font-semibold text-white">TRACE Lite</p>
-            <p className="text-xs text-fog">Помощник аналитика: подсказывает, где проверить внимательнее</p>
+            <p className="text-lg font-semibold text-mint">TRACE Lite</p>
+            <p className="text-xs text-sage">Помощник аналитика: подсказывает, где проверить внимательнее</p>
           </div>
-          <span className="rounded-full border border-teal/40 px-3 py-1 text-xs text-teal">Вымышленные данные</span>
+          <span className="rounded-full border border-mint/40 px-3 py-1 text-xs text-mint">Вымышленные данные</span>
         </div>
       </header>
 
       <main className="mx-auto max-w-6xl space-y-8 px-6 py-8">
         <section className="grid gap-6 md:grid-cols-[1fr_1.2fr]">
           <div className="space-y-4">
-            <h1 className="text-2xl font-semibold text-white">Загрузите выгрузку транзакций</h1>
-            <p className="text-sm leading-relaxed text-fog">
+            <h1 className="text-2xl font-semibold text-mint">Загрузите выгрузку транзакций</h1>
+            <p className="text-sm leading-relaxed text-sage">
               Система считает риск-скор от 0 до 100 для каждой операции и каждого счёта, а причины показывает текстом.
               Решение о проверке принимает аналитик.
             </p>
             <button
               onClick={loadDemo}
               disabled={loading}
-              className="rounded-xl bg-azure px-4 py-2 text-sm font-medium text-white transition hover:bg-cobalt disabled:opacity-50"
+              className="rounded-xl bg-sage px-4 py-2 text-sm font-medium text-ink transition hover:bg-mint disabled:opacity-50"
             >
               Загрузить демо-файл (1000 операций)
             </button>
@@ -119,7 +119,7 @@ export default function App() {
         </section>
 
         {error && (
-          <div role="alert" className="rounded-xl border border-sunrise/50 bg-sunrise/10 px-4 py-3 text-sm text-sunrise">
+          <div role="alert" className="rounded-xl border border-sage/50 bg-sage/10 px-4 py-3 text-sm text-sage">
             {error}
           </div>
         )}
@@ -142,14 +142,14 @@ export default function App() {
                   hint="Скор — подсказка, где посмотреть внимательнее. Это не обвинение. Отметьте операцию, если её нужно проверить."
                 >
                   <div className="mb-4 flex items-center justify-between gap-4 text-sm">
-                    <label className="flex items-center gap-2 text-fog">
-                      <input type="checkbox" checked={onlyHigh} onChange={(e) => setOnlyHigh(e.target.checked)} className="accent-azure" />
+                    <label className="flex items-center gap-2 text-sage">
+                      <input type="checkbox" checked={onlyHigh} onChange={(e) => setOnlyHigh(e.target.checked)} className="accent-sage" />
                       Только высокий риск (70 и выше)
                     </label>
-                    <span className="text-fog">Отмечено для проверки: {marked.size}</span>
+                    <span className="text-sage">Отмечено для проверки: {marked.size}</span>
                   </div>
                   <RiskTable rows={risky.slice(0, 200)} marked={marked} onToggle={toggleMark} onAccount={(id) => { setFocus(id); setTab('graph') }} />
-                  {risky.length > 200 && <p className="mt-3 text-xs text-fog">Показаны первые 200 из {risky.length}.</p>}
+                  {risky.length > 200 && <p className="mt-3 text-xs text-sage">Показаны первые 200 из {risky.length}.</p>}
                 </Card>
               )}
 
@@ -159,7 +159,7 @@ export default function App() {
                     <select
                       value={focus}
                       onChange={(e) => setFocus(e.target.value)}
-                      className="mb-4 w-full rounded-lg border border-cobalt/50 bg-deep px-3 py-2 text-sm text-white"
+                      className="mb-4 w-full rounded-lg border border-moss/50 bg-ink px-3 py-2 text-sm text-mint"
                       aria-label="Выбор счёта"
                     >
                       {accountList.map((a) => (
@@ -171,24 +171,24 @@ export default function App() {
                     {data.accounts.get(focus) && (
                       <div className="space-y-2 text-sm">
                         <div className="flex items-center gap-2">
-                          <span className="text-fog">Оценка счёта:</span>
+                          <span className="text-sage">Оценка счёта:</span>
                           <LevelBadge level={data.accounts.get(focus)!.level} score={data.accounts.get(focus)!.score} />
                         </div>
-                        <ul className="list-disc space-y-1 pl-5 text-fog">
+                        <ul className="list-disc space-y-1 pl-5 text-sage">
                           {data.accounts.get(focus)!.reasons.length === 0 && <li>Признаков риска не найдено</li>}
                           {data.accounts.get(focus)!.reasons.map((r, i) => (
-                            <li key={i} className="text-white/90">{r.text}</li>
+                            <li key={i} className="text-mint/90">{r.text}</li>
                           ))}
                         </ul>
                       </div>
                     )}
-                    <h3 className="mb-2 mt-6 text-sm font-medium text-white">Цепочки посредников</h3>
-                    {chains.length === 0 && <p className="text-sm text-fog">Транзитных переводов не найдено.</p>}
+                    <h3 className="mb-2 mt-6 text-sm font-medium text-mint">Цепочки посредников</h3>
+                    {chains.length === 0 && <p className="text-sm text-sage">Транзитных переводов не найдено.</p>}
                     <ul className="space-y-2 text-sm">
                       {chains.map((t) => (
                         <li key={t.id}>
-                          <button onClick={() => setFocus(t.receiver)} className="text-left text-fog hover:text-white">
-                            {t.sender} → <span className="text-sunrise">{t.receiver}</span>, {fmt(t.amount)} ₸, риск {t.score}
+                          <button onClick={() => setFocus(t.receiver)} className="text-left text-sage hover:text-mint">
+                            {t.sender} → <span className="text-sage">{t.receiver}</span>, {fmt(t.amount)} ₸, риск {t.score}
                           </button>
                         </li>
                       ))}
@@ -204,11 +204,11 @@ export default function App() {
         )}
 
         {!data && !error && (
-          <p className="text-sm text-fog">Файл не загружен. Можно начать с демо-файла.</p>
+          <p className="text-sm text-sage">Файл не загружен. Можно начать с демо-файла.</p>
         )}
       </main>
 
-      <footer className="border-t border-cobalt/20 py-6 text-center text-xs text-fog">
+      <footer className="border-t border-moss/20 py-6 text-center text-xs text-sage">
         Прототип для QUATATHON 2027. Все данные вымышленные.
       </footer>
     </div>
@@ -221,7 +221,7 @@ function DataTab({ data }: { data: Dataset }) {
     <Card title="Транзакции" hint={`Первые ${rows.length} из ${data.txs.length} операций, по времени.`}>
       <div className="overflow-x-auto">
         <table className="w-full min-w-[720px] text-left text-sm">
-          <thead className="text-xs uppercase tracking-wide text-fog">
+          <thead className="text-xs uppercase tracking-wide text-sage">
             <tr>
               <th className="py-2 pr-3">ID</th>
               <th className="py-2 pr-3">Время</th>
@@ -234,7 +234,7 @@ function DataTab({ data }: { data: Dataset }) {
           </thead>
           <tbody>
             {rows.map((t) => (
-              <tr key={t.id} className="border-t border-cobalt/20 text-white/90">
+              <tr key={t.id} className="border-t border-moss/20 text-mint/90">
                 <td className="py-2 pr-3 tabular-nums">{t.id}</td>
                 <td className="py-2 pr-3 tabular-nums">{t.ts.toLocaleString('ru-RU', { dateStyle: 'short', timeStyle: 'short' })}</td>
                 <td className="py-2 pr-3">{t.sender}</td>
@@ -262,11 +262,11 @@ function RiskTable({
   onToggle: (id: string) => void
   onAccount: (id: string) => void
 }) {
-  if (rows.length === 0) return <p className="text-sm text-fog">Нет операций, которые подпадают под фильтр.</p>
+  if (rows.length === 0) return <p className="text-sm text-sage">Нет операций, которые подпадают под фильтр.</p>
   return (
     <div className="overflow-x-auto">
       <table className="w-full min-w-[760px] text-left text-sm">
-        <thead className="text-xs uppercase tracking-wide text-fog">
+        <thead className="text-xs uppercase tracking-wide text-sage">
           <tr>
             <th className="py-2 pr-3">Риск</th>
             <th className="py-2 pr-3">Операция</th>
@@ -278,23 +278,23 @@ function RiskTable({
         </thead>
         <tbody>
           {rows.map((t) => (
-            <tr key={t.id} className="border-t border-cobalt/20 align-top text-white/90">
+            <tr key={t.id} className="border-t border-moss/20 align-top text-mint/90">
               <td className="py-2 pr-3"><LevelBadge level={t.level} score={t.score} /></td>
               <td className="py-2 pr-3 tabular-nums">
                 {t.id}
-                <div className="text-xs text-fog">{t.ts.toLocaleString('ru-RU', { dateStyle: 'short', timeStyle: 'short' })}</div>
+                <div className="text-xs text-sage">{t.ts.toLocaleString('ru-RU', { dateStyle: 'short', timeStyle: 'short' })}</div>
               </td>
               <td className="py-2 pr-3">
-                <button onClick={() => onAccount(t.sender)} className="hover:text-azure">{t.sender}</button>
+                <button onClick={() => onAccount(t.sender)} className="hover:text-sage">{t.sender}</button>
                 {' → '}
-                <button onClick={() => onAccount(t.receiver)} className="hover:text-azure">{t.receiver}</button>
+                <button onClick={() => onAccount(t.receiver)} className="hover:text-sage">{t.receiver}</button>
               </td>
               <td className="py-2 pr-3 text-right tabular-nums">{fmt(t.amount)}</td>
               <td className="py-2 pr-3">
                 {t.reasons.length === 0 ? (
-                  <span className="text-fog">—</span>
+                  <span className="text-sage">—</span>
                 ) : (
-                  <ul className="list-disc space-y-0.5 pl-4 text-fog">
+                  <ul className="list-disc space-y-0.5 pl-4 text-sage">
                     {t.reasons.map((r, i) => (
                       <li key={i}>{r.text}</li>
                     ))}
@@ -306,7 +306,7 @@ function RiskTable({
                   onClick={() => onToggle(t.id)}
                   className={[
                     'whitespace-nowrap rounded-lg border px-3 py-1 text-xs transition',
-                    marked.has(t.id) ? 'border-teal bg-teal/15 text-teal' : 'border-cobalt/50 text-fog hover:text-white',
+                    marked.has(t.id) ? 'border-mint bg-mint/15 text-mint' : 'border-moss/50 text-sage hover:text-mint',
                   ].join(' ')}
                 >
                   {marked.has(t.id) ? 'Отмечено' : 'Отметить для проверки'}
