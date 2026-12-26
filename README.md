@@ -36,8 +36,22 @@ npm run dev
 - Граф показан в SVG без физической раскладки: для больших сетей он будет тесным.
 - Это только фронтенд: данные не сохраняются между перезагрузками.
 
+## Видео продукта Secusafe
+
+https://youtube.com/???????
+
+
+
 ## Сторонние компоненты
 
 - React, React DOM, Vite, Tailwind CSS 4, lucide-react (иконки) — открытые библиотеки из npm.
 - Стиль загрузчика файла и вкладок вдохновлён компонентами с [21st.dev](https://21st.dev) (shadcn-подобная структура на Tailwind). Код написан вручную; исходники компонентов 21st.dev в проект не копировались.
 - Цветовая палитра [f8f9fa · e9ecef · dee2e6 · ced4da · adb5bd · 6c757d · 495057 · 343a40 · 212529](https://coolors.co/palette/f8f9fa-e9ecef-dee2e6-ced4da-adb5bd-6c757d-495057-343a40-212529). Самый высокий уровень риска на графе отмечен почти белым узлом.
+
+## Авторы
+
+NIS Shymkent Abay, команда Generators. Участники:
+- Yergazi Sagi, 11A, Capitan, AI/ML, Frontend
+- Makhmud Abay, 11A, Member, Pitch/Speaker, Backend
+- Tolbasyn Bekseyit, 11A, Member, Backend, Design
+
