@@ -52,13 +52,13 @@ export function FileDropzone({ accept = '.csv', maxSizeMB = 10, onFile, disabled
         onDrop={onDrop}
         className={[
           'flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed px-6 py-10 text-center transition',
-          dragging ? 'border-teal bg-ocean/60' : 'border-cobalt/60 bg-navy/60 hover:border-azure',
+          dragging ? 'border-mint bg-forest/60' : 'border-moss/60 bg-forest/60 hover:border-sage',
           disabled ? 'cursor-not-allowed opacity-50' : '',
         ].join(' ')}
       >
-        <UploadCloud className="h-8 w-8 text-amber" aria-hidden />
-        <p className="text-sm font-medium text-white">Перетащите CSV-файл сюда или нажмите, чтобы выбрать</p>
-        <p className="text-xs text-fog">Колонки: transaction_id, timestamp, sender_account, receiver_account, amount, channel, city, sender_account_age_days</p>
+        <UploadCloud className="h-8 w-8 text-mint" aria-hidden />
+        <p className="text-sm font-medium text-mint">Перетащите CSV-файл сюда или нажмите, чтобы выбрать</p>
+        <p className="text-xs text-sage">Колонки: transaction_id, timestamp, sender_account, receiver_account, amount, channel, city, sender_account_age_days</p>
       </div>
       <input
         ref={inputRef}
@@ -70,7 +70,7 @@ export function FileDropzone({ accept = '.csv', maxSizeMB = 10, onFile, disabled
           e.target.value = ''
         }}
       />
-      {error && <p className="mt-2 text-sm text-sunrise">{error}</p>}
+      {error && <p className="mt-2 text-sm text-sage">{error}</p>}
     </div>
   )
 }

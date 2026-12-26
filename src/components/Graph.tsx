@@ -7,9 +7,9 @@ const CX = W / 2
 const CY = H / 2
 
 const NODE_COLOR = {
-  low: '#2ec4b6',
-  medium: '#ffbf69',
-  high: '#ff9f1c',
+  low: '#709775',
+  medium: '#a1cca5',
+  high: '#ffffff',
 } as const
 
 type Props = {
@@ -46,20 +46,20 @@ export function Graph({ data, focus, onFocus }: Props) {
     return { nodes, edges, focusAcc: acc }
   }, [data, focus])
 
-  if (!layout) return <p className="text-sm text-fog">Выберите счёт, чтобы увидеть его связи.</p>
+  if (!layout) return <p className="text-sm text-sage">Выберите счёт, чтобы увидеть его связи.</p>
 
   const { nodes, edges, focusAcc } = layout
   const color = (id: string) => NODE_COLOR[data.accounts.get(id)?.level ?? 'low']
 
   return (
     <div>
-      <svg viewBox={`0 0 ${W} ${H}`} className="w-full rounded-xl bg-deep/70" role="img" aria-label={`Связи счёта ${focus}`}>
+      <svg viewBox={`0 0 ${W} ${H}`} className="w-full rounded-xl bg-ink" role="img" aria-label={`Связи счёта ${focus}`}>
         <defs>
           <marker id="arrow" viewBox="0 0 10 10" refX="22" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-            <path d="M 0 0 L 10 5 L 0 10 z" fill="#7d8597" />
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#709775" />
           </marker>
           <marker id="arrow-hot" viewBox="0 0 10 10" refX="22" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-            <path d="M 0 0 L 10 5 L 0 10 z" fill="#ff9f1c" />
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#a1cca5" />
           </marker>
         </defs>
         {edges.map((e) => {
@@ -71,7 +71,7 @@ export function Graph({ data, focus, onFocus }: Props) {
               y1={e.from.y}
               x2={e.to.x}
               y2={e.to.y}
-              stroke={hot ? '#ff9f1c' : '#5c677d'}
+              stroke={hot ? '#a1cca5' : '#415d43'}
               strokeWidth={hot ? 2.5 : 1.5}
               markerEnd={hot ? 'url(#arrow-hot)' : 'url(#arrow)'}
             >
@@ -81,23 +81,23 @@ export function Graph({ data, focus, onFocus }: Props) {
         })}
         {nodes.map((n) => (
           <g key={n.id} onClick={() => onFocus(n.id)} className="cursor-pointer">
-            <circle cx={n.x} cy={n.y} r={11} fill={color(n.id)} stroke="#001233" strokeWidth={2} />
-            <text x={n.x} y={n.y + 26} textAnchor="middle" fontSize="10" fill="#cbf3f0">
+            <circle cx={n.x} cy={n.y} r={11} fill={color(n.id)} stroke="#111d13" strokeWidth={2} />
+            <text x={n.x} y={n.y + 26} textAnchor="middle" fontSize="10" fill="#a1cca5">
               {n.id}
             </text>
           </g>
         ))}
         <g>
-          <circle cx={CX} cy={CY} r={16} fill={color(focus)} stroke="#ffffff" strokeWidth={2.5} />
-          <text x={CX} y={CY + 32} textAnchor="middle" fontSize="12" fontWeight="600" fill="#ffffff">
+          <circle cx={CX} cy={CY} r={16} fill={color(focus)} stroke="#a1cca5" strokeWidth={2.5} />
+          <text x={CX} y={CY + 32} textAnchor="middle" fontSize="12" fontWeight="600" fill="#a1cca5">
             {focus}
           </text>
         </g>
       </svg>
-      <p className="mt-3 text-xs text-fog">
+      <p className="mt-3 text-xs text-sage">
         Цвет узла — уровень риска счёта. Оранжевые стрелки — переводы с оценкой 70 и выше. Нажмите на соседний счёт, чтобы перейти к нему.
       </p>
-      <p className="mt-1 text-xs text-fog">
+      <p className="mt-1 text-xs text-sage">
         Входящих: {focusAcc.incoming}, исходящих: {focusAcc.outgoing}, соседей показано: {nodes.length}
       </p>
     </div>
