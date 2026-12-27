@@ -1,3 +1,12 @@
+import {previousView,narrow,setPanel} from '../components/panels.js'
+import {visitGraph} from '../components/navigation.js'
+import {fillAccountCard,fillTransactionCard} from '../components/details.js'
+import {riskBand} from '../types/analysis.js'
+import {readBatch} from '../services/analysis.js'
+import {postJson} from '../services/apiClient.js'
+import {findChains} from '../services/chains.js'
+import {spread,fitLabels} from '../components/graphLayout.js'
+
 const plot = document.querySelector('#plot')
 const caption = document.querySelector('#caption')
 const mode = document.querySelector('#mode')
@@ -8,29 +17,6 @@ let target, focusIds, nearby
 let restoringGraph = true
 mode.value = previousView.mode || 'spring'
 flagged.checked = !!previousView.flagged
-// Approximate paths use the engine's time and amount windows, including two-hop leads.
-function findChains(rows) {
-  const timed = rows.filter(r=>r[8]>=70 && r[2]!==r[3]).map(r=>{
-    const iso = r[1].replace(' ','T')
-    return {row:r,time:Date.parse(/^\d{4}-\d\d-\d\dT[\d:.]+$/.test(iso)?iso+'Z':iso)}
-  }).filter(t=>Number.isFinite(t.time)).sort((a,b)=>a.time-b.time)
-  const incoming = new Map(), paths = []
-  for (const item of timed) {
-    const {row:r,time} = item
-    const candidates = (incoming.get(r[2]) || []).filter(p=>{
-      const last = p.at(-1)
-      const ratio = Number(r[4])/Number(last.row[4])
-      return time>last.time && time-last.time<=7200000 && time-p[0].time<=36000000 &&
-        ratio>=.78 && ratio<=1.04 && p.length<6 && !p.some(t=>t.row[2]===r[3])
-    }).sort((a,b)=>b.length-a.length || b.at(-1).time-a.at(-1).time)
-    const next = candidates.slice(0,8).map(p=>[...p,item])
-    paths.push(...next)
-    const bucket = incoming.get(r[3]) || []
-    incoming.set(r[3],[...bucket.filter(p=>time-p.at(-1).time<=7200000),[item],...next])
-  }
-  return paths.map(path=>path.map(t=>t.row)).sort((a,b)=>b.length-a.length ||
-    b.reduce((s,r)=>s+r[8],0)-a.reduce((s,r)=>s+r[8],0))
-}
 
 const chainBox = document.querySelector('#chainBox')
 const highlight = document.querySelector('#highlight')
@@ -126,38 +112,6 @@ document.querySelector('#settings').onclick = ()=>{
 }
 let revision = 0
 
-// Separate nearby nodes in small networks while preserving the overall layout.
-function spread(points) {
-  for (let pass=0; pass<50; pass++) {
-    points.forEach(([x,y],i)=>{
-      for (let j=0; j<i; j++) {
-        const dx=x-points[j][0], dy=y-points[j][1]
-        const distance = Math.hypot(dx,dy)
-        if (distance >= .29) continue
-        const offset = (.29-distance)/2
-        const angle = Math.atan2(dy,dx)
-        for (const [k,d] of [Math.cos(angle),Math.sin(angle)].entries()) {
-          points[i][k] += offset*d
-          points[j][k] -= offset*d
-        }
-      }
-    })
-  }
-}
-
-function fitLabels() {
-  const labels = [...plot.querySelectorAll('.textpoint text')]
-  const nodes = [...plot.querySelectorAll('.scatterlayer .trace:last-child .point')].map(n=>n.getBoundingClientRect())
-  const priority = el=>Number(focusIds.has(el.textContent))
-  labels.sort((a,b)=>priority(b)-priority(a))
-  for (const label of labels) {
-    const b = label.getBoundingClientRect()
-    const overlap = nodes.some(a=>a.left<b.right+3 && a.right>b.left-3 && a.top<b.bottom+2 && a.bottom>b.top-2)
-    label.style.visibility = overlap ? 'hidden' : 'visible'
-    if (!overlap) nodes.push(b)
-  }
-}
-
 async function draw() {
   const request = ++revision
   const rows = isolated ? candidates[chainIndex] : nearby.filter(r=>!flagged.checked || r[8]>=70)
@@ -169,9 +123,7 @@ async function draw() {
   const ids = [...new Set(rows.flatMap(r=>r.slice(2,4)))]
   const index = new Map(ids.map((id,i)=>[id,i]))
   const edges = rows.map(r=>[index.get(r[2]),index.get(r[3])])
-  const res = await fetch('/api/layout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(edges)})
-  if (!res.ok) throw Error()
-  const layouts = await res.json()
+  const layouts = await postJson('/api/layout',edges)
   if (request !== revision) return
   const pos = layouts[mode.value]
   if (mode.value === 'spring' && ids.length <= 40) spread(Object.values(pos))
@@ -215,9 +167,9 @@ async function draw() {
     paper_bgcolor:'#131316',plot_bgcolor:'#131316',font:{color:'#eee',family:'Inter, sans-serif'},
     margin:{l:8,r:8,t:10,b:10},xaxis:{...axis,range:savedAxes?previousView.x:axis.range},yaxis:{...axis,range:savedAxes?previousView.y:axis.range,scaleanchor:isolated?false:'x'}},
     {displaylogo:false,scrollZoom:true,displayModeBar:false})
-  fitLabels()
+  fitLabels(plot,focusIds)
   plot.removeAllListeners('plotly_afterplot')
-  plot.on('plotly_afterplot',fitLabels)
+  plot.on('plotly_afterplot',()=>fitLabels(plot,focusIds))
   plot.removeAllListeners('plotly_click')
   plot.on('plotly_click',e=>{
     const p=e.points[0]

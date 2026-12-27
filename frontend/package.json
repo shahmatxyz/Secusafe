@@ -4,9 +4,10 @@
     "plotly.js-dist-min": "4.4.0"
   },
   "private": true,
+  "type": "module",
   "scripts": {
     "dev": "node run.cjs dev",
-    "test": "node run.cjs test",
+    "test": "node --test tests/analysis.test.js && node run.cjs test",
     "build": "node build.cjs"
   }
 }

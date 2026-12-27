@@ -58,7 +58,6 @@
     <p id="empty"><a href="index.html">Загрузить CSV-файл</a></p>
   </div>
 </main></template>
-<script defer src="transactions.js"></script>
 <aside id="right" aria-label="Правая панель"><section class="tips"><h2>Счета</h2><p>Нажмите на строку счёта, чтобы увидеть сводку справа. Кнопка «Открыть граф» покажет связанные счета.</p>
     <small class="disclaimer">Риск-скор — основание для дополнительной проверки, а не доказательство мошенничества. Решение принимает аналитик.</small>
   </section><section id="accountInfo" tabindex="-1" hidden>
@@ -93,7 +92,6 @@
     <small class="disclaimer">Риск-скор — основание для дополнительной проверки, а не доказательство мошенничества. Решение принимает аналитик.</small>
   </section></aside>
 <script src="lenis.min.js"></script>
-<script src="analysis.js"></script>
-<script src="panels.js"></script>
+<script type="module" src="src/pages/transactions.js"></script>
 </body>
 </html>
