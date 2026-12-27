@@ -1,0 +1,261 @@
+:root {
+  color-scheme: dark;
+  --canvas:#131316; --panel:#1c1c21; --hover:#26262c; --line:#2f3037;
+  --pressed:#393a41; --strong:#4b4c52; --muted:#5b5c62; --detail:#6a6b70;
+  --left:clamp(176px,15vw,224px);
+  --right:25vw;
+  --bar:44px;
+}
+* {box-sizing:border-box}
+html {overflow:hidden}
+body {
+  margin:0; height:100dvh; overflow:hidden; background:var(--canvas);
+  font:14px Inter,system-ui,sans-serif; color:#ededf0;
+  display:flex; flex-direction:column;
+}
+header {
+  position:absolute; inset:0 0 auto; height:var(--bar);
+  z-index:2; pointer-events:none;
+  display:flex; justify-content:space-between; align-items:center; padding:0 10px;
+}
+button {
+  width:36px; height:36px; padding:8px; border:0; border-radius:8px;
+  background:transparent; color:#bcbcc4; cursor:pointer;
+  transition:background 150ms,color 150ms,transform 150ms;
+}
+button:hover {background:var(--hover); color:white}
+button:active {background:var(--pressed); transform:scale(.93)}
+button:focus-visible {outline:2px solid currentColor}
+:where(button,a,#drop) > svg {width:100%; fill:none; stroke:currentColor; stroke-width:1.65}
+#toggleRight svg {transform:scaleX(-1)}
+aside { z-index:1;
+  position:absolute; top:0; bottom:0;
+  background:var(--panel); transition:transform 240ms cubic-bezier(.2,.8,.2,1);
+}
+#left {left:0; width:var(--left); border-right:1px solid var(--line); transform:translateX(-100%)}
+#right {right:0; width:var(--right); border-left:1px solid var(--line); transform:translateX(100%)}
+aside[aria-hidden=false] {transform:none!important}
+h1 {font:700 21px/var(--bar) Manrope,system-ui,sans-serif; letter-spacing:-.6px; margin:0 auto 0 8px}
+button {pointer-events:auto}
+main {
+  flex:1; margin-top:var(--bar); min-width:0;
+  transition:margin 240ms cubic-bezier(.2,.8,.2,1);
+}
+body::before {
+  content:""; position:absolute; inset:0 0 auto; height:calc(var(--bar) - 1px);
+  background:var(--panel); border-bottom:1px solid var(--line);
+}
+body:has(#left[aria-hidden=false]) main {margin-left:var(--left)}
+body:has(#right[aria-hidden=false]) main {margin-right:var(--right)}
+@media(max-width:760px) {
+  :root {--left:min(75vw,224px); --right:min(90vw,420px)}
+  button {width:44px;height:44px;padding:12px}
+  body main {margin-inline:0!important}
+}
+.grip {
+  position:absolute; inset-block:0; width:16px; cursor:col-resize;
+  touch-action:none; outline:none;
+}
+#left .grip {right:-8px}
+#right .grip {left:-8px}
+.grip:is(:hover,:focus-visible,:active)::after {
+  content:""; position:absolute; inset:0 7px; background:var(--detail);
+}
+body.dragging {user-select:none; cursor:col-resize}
+body.dragging main {transition:none}
+@media(pointer:coarse) {.grip {inset-block-start:var(--bar); scale:1.6 1}}
+a {color:inherit; text-decoration:none}
+h1 a {pointer-events:auto}
+nav {
+  margin-top:var(--bar); padding:24px 9px 10px; display:grid; gap:3px;
+  max-height:calc(100dvh - var(--bar)); overflow:auto;
+}
+nav a {
+  display:flex; align-items:center; gap:10px; padding:9px 10px;
+  border-radius:8px; color:#bcbcc4; font:500 13px/19px Inter,system-ui,sans-serif;
+  transition:background-color 160ms,color 160ms;
+}
+nav svg {
+  width:18px; height:18px; flex:none; stroke-linejoin:round; stroke-linecap:round;
+  transition:transform 180ms ease-out;
+}
+nav a[aria-current] {background:var(--line); color:#fff}
+nav a:hover {background:var(--hover); color:#fff}
+nav a:hover svg {transform:translateX(2px)}
+nav a:active {background:var(--pressed)}
+a:focus-visible {outline:2px solid currentColor; outline-offset:2px}
+#left {container-type:inline-size}
+@container (max-width:195px) {
+  nav {padding-inline:6px}
+  nav a {padding-inline:6px; gap:6px; font-size:12px}
+}
+@media(prefers-reduced-motion:reduce) {* {transition:none!important}}
+
+.upload {
+  overflow:auto; container-type:inline-size;
+  padding:clamp(16px,3vw,48px);
+}
+#drop {
+  width:100%; height:clamp(260px,52dvh,620px);
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:20px; padding:20px; border:1.5px dashed var(--muted);
+  border-radius:16px; background:var(--panel); color:#ededf0; font:inherit;
+  transition:background 160ms,border-color 160ms;
+}
+#drop:hover,#drop.over {background:var(--hover); border-color:#aaaab4}
+#drop {cursor:pointer}
+#drop svg {width:42px; height:42px; stroke-width:1.4; stroke-linecap:round; stroke-linejoin:round; color:#babac4; transition:transform 180ms}
+#drop:is(:hover,.over) svg {transform:translateY(-4px)}
+#filename {font:700 clamp(18px,3cqw,24px) Manrope,system-ui; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+#choose,#summary a {display:inline-block; background:#ededf0; color:var(--canvas); padding:11px 19px; border-radius:9px; font-weight:500}
+#summary a:hover,#drop:hover #choose {background:white}
+#notice:not(:empty) {margin-top:16px}
+#summary {text-align:center}
+#summary dl {display:grid; grid-template-columns:repeat(3,1fr); margin:24px 0; border:1px solid var(--line); border-radius:12px; background:var(--panel)}
+#summary dl div {padding:20px 12px; min-width:0}
+#summary dl div+div {border-left:1px solid var(--line)}
+#summary dt {font-size:11px; color:#bcbcc4; letter-spacing:1px; text-transform:uppercase}
+#summary dd {margin:8px 0 0; font:700 23px Manrope,system-ui; overflow-wrap:anywhere}
+@container (max-width:560px) {
+  #summary dl {grid-template-columns:1fr}
+  #summary dl div+div {border-left:none; border-top:1px solid var(--line)}
+  #summary dl div {padding:12px}
+  #filename {white-space:normal; overflow-wrap:anywhere}
+}
+
+#choose,#format {width:auto; height:auto; font:inherit}
+#format {padding:4px; margin-top:-12px; color:#bcbcc4; font-size:13px}
+#format:hover {color:white; text-decoration:underline; text-underline-offset:3px}
+#guide {margin-top:var(--bar); height:calc(100dvh - var(--bar)); overflow:auto; padding:12px 20px; overflow-wrap:anywhere}
+h2 {font:700 21px Manrope,system-ui; margin:0}
+#guide p,#guide dd,.legend {color:#bcbcc4; font-size:13px; line-height:1.5}
+#guide dt {border-top:1px solid var(--line); padding-top:12px; font:13px monospace}
+#guide dd {margin:4px 0 12px}
+#guide span {display:block; color:#ededf0}
+.results {padding:clamp(14px,2vw,32px); overflow:auto; display:flex; flex-direction:column}
+.legend {margin:10px 0 22px}
+.grid-scroll {overflow:auto; border:1px solid var(--line); border-radius:12px; min-height:140px}
+table {width:100%; border-spacing:0; text-align:left; font-size:13px; font-variant-numeric:tabular-nums}
+th,td {padding:14px 12px; border-bottom:1px solid var(--line); white-space:nowrap}
+th {position:sticky; top:0; z-index:1; background:var(--hover); color:#d4d4db; font-weight:500}
+td {background:var(--canvas)}
+tr:hover td {background:var(--panel)}
+th:last-child,td:last-child {position:sticky; right:0; border-left:1px solid var(--line); min-width:80px}
+th:last-child {z-index:2}
+:is(th,td):is(:nth-child(5),:last-child) {text-align:right}
+#empty {text-align:center; margin:32px auto; text-decoration:underline}
+
+.results tbody tr {cursor:pointer}
+.results td {transition:background-color 150ms}
+.results tbody tr:is(:hover,:focus-within) td {background:var(--hover)}
+body:has(#right[aria-hidden=false]) tr.selected td {background:var(--line)}
+tr.selected td:first-child {box-shadow:inset 3px 0 #bcbcc4}
+.accounts h2 {margin-bottom:22px}
+.accounts :is(td,th):last-child {right:auto; border-left:none}
+.accounts td:last-child {position:static}
+#right > #accountInfo {margin:var(--bar) 0 0; padding:16px 20px; height:calc(100dvh - var(--bar)); overflow:auto; border:0; outline:none}
+#right:has(#accountInfo:not([hidden])) .tips {display:none}
+#accountInfo a+a {margin-top:9px; background:var(--line); color:inherit}
+#accountInfo a+a:hover {background:var(--pressed)}
+.accounts td a {background:var(--line); padding:6px 12px; border-radius:7px}
+.accounts td a:hover {background:var(--strong)}
+#details {margin-top:var(--bar); height:calc(100dvh - var(--bar)); padding:16px 20px; overflow:auto; overflow-wrap:anywhere; outline:none; font-size:13px}
+#details h2 {font-size:18px}
+#details dl {display:grid; grid-template-columns:auto 1fr; gap:14px 8px; border-top:1px solid var(--line); padding-top:20px; margin:20px 0}
+#details dt {color:#bcbcc4}
+#details dd {margin:0; text-align:right}
+#details h3 {font-size:14px}
+#details ul {padding:0; list-style-position:inside; line-height:1.6}
+#details a {display:block; padding:12px; border-radius:9px; text-align:center; background:#ededf0; color:var(--canvas); font-weight:500}
+#details a:hover {background:white}
+@media(prefers-reduced-motion:reduce) {.results td {transition:none}}
+#connection div {display:flex; align-items:center; justify-content:center; gap:3%; margin:15vh 0}
+#connection a {padding:16px 3%; background:var(--panel); border:1px solid var(--line); border-radius:12px; overflow-wrap:anywhere}
+#connection span {font-size:28px}
+
+.back {align-self:flex-start; color:#bcbcc4; margin-bottom:12px}
+.back:hover {color:white}
+.results:not(.accounts) :is(th,td):last-child {
+  min-width:40px; width:40px; text-align:center; border-left:0; padding-inline:8px;
+}
+.results:not(.accounts) :is(th,td):nth-child(9) {
+  position:sticky; right:40px; text-align:right; border-left:1px solid var(--line); padding-right:6px;
+}
+.results th:nth-child(9) {z-index:2}
+.results td i {display:inline-block; vertical-align:middle; width:13px; height:13px; border-radius:3px; background:var(--muted)}
+.results i.alert {background:#ff826f}
+.results i.normal {background:#68c6a4}
+.incoming {color:#86daba}
+.outgoing {color:#ffb49d}
+.results:not(.accounts) :is(td,th) {padding-inline:9px}
+.heading {display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px}
+#export:not([hidden]),#settings {display:flex; align-items:center; gap:8px; width:auto; height:auto; padding:9px 12px; font:500 13px Inter,system-ui; background:var(--hover); color:#eee; border-radius:8px}
+#export:hover,#settings:hover {background:var(--pressed)}
+#export svg {width:17px; stroke-linejoin:round; stroke-linecap:round}
+#details a+a {margin-top:8px; background:var(--line); color:#eee}
+#details a+a:hover {background:var(--pressed)}
+#plot {border:1px solid var(--strong); border-radius:12px; flex:1; min-height:280px; overflow:hidden}
+#options {padding:calc(var(--bar) + 16px) 18px}
+#options label,#options select {display:block; margin-top:18px}
+#options select {width:100%; margin-top:9px; background:var(--hover); border:1px solid var(--line); padding:10px; border-radius:8px}
+.tips {padding:calc(var(--bar) + 16px) 20px 20px; max-height:100dvh; overflow:auto}
+#right:has(#details:not([hidden])) .tips {display:none}
+.tips p,#options p {color:#bcbcc4; line-height:1.6}
+#resetGraph {width:auto; margin-left:auto; padding-inline:12px; font:inherit}
+#summary dd {font-variant-numeric:tabular-nums}
+
+#options {margin-top:var(--bar); height:calc(100dvh - var(--bar)); padding:16px 18px 28px; overflow:auto}
+#accountInfo {border-bottom:1px solid var(--line); margin-bottom:20px; padding-bottom:20px; overflow-wrap:anywhere}
+#accountInfo dl {display:grid; grid-template-columns:1fr auto; gap:14px 6px; margin:22px 0; font-size:13px}
+#accountInfo dt {color:#bcbcc4}
+#accountInfo dd {text-align:right; margin:0; font-variant-numeric:tabular-nums}
+#accountInfo a {display:block; padding:11px; background:#ededf0; color:var(--canvas); border-radius:9px; text-align:center}
+#accountInfo a:hover {background:white}
+@media(prefers-reduced-motion:no-preference) {
+  .grid-scroll:not(.lenis),nav:not(.lenis),main:not(.lenis),#right section:not(.lenis) {scroll-behavior:smooth}
+}
+
+.initializing :is(aside,main) {transition:none}
+.initializing.leftOpen #left:not([aria-hidden]) {transform:none}
+.initializing.leftOpen body:has(#left:not([aria-hidden])) main {margin-left:var(--left)}
+.results tr.primary td {background:#242e30}
+.results tr.primary td:first-child {box-shadow:inset 3px 0 #86daba}
+.primary td:first-child span {margin-left:9px; color:#91e1c5; font-size:12px}
+
+/* Keep the sticky header opaque. Fade only the edge of the scrolling rows. */
+@media (prefers-reduced-motion:no-preference) {
+  @supports (animation-timeline: view()) {
+    .grid-scroll tbody tr {
+      animation: rowVisibility linear both;
+      animation-timeline: view(block 44px 0px);
+      animation-range: entry 0% exit 100%;
+    }
+  }
+}
+@keyframes rowVisibility {
+  0%,100% {opacity:.15}
+  4%,96% {opacity:1}
+}
+
+#details .scoreCard {
+  background:var(--hover); border:1px solid var(--line); border-radius:12px;
+  padding:15px; grid-template-columns:1fr auto; gap:6px; align-items:center;
+  margin:18px 0 10px;
+}
+#details .scoreCard dt:nth-of-type(2) {position:absolute; clip-path:inset(50%)}
+#details .scoreCard dd:last-child {text-align:left; font-weight:500}
+#details .scoreValue {
+  grid-area:1/2/3/3; font:700 36px/1.2 Inter,system-ui;
+  font-variant-numeric:tabular-nums; color:#86daba;
+}
+#details .scoreValue.high {color:#ff9684}
+.breakdown summary {cursor:pointer; color:#bebec7; padding:8px 0}
+.breakdown summary:hover {color:white}
+#details .breakdown dl {margin:6px 0 18px; padding-top:10px}
+.results mark {display:inline-block; padding:3px 6px; margin:-3px 0; border-radius:5px; font-weight:500}
+.sourceMatch {color:#92e4cc; background:#21423c}
+.destinationMatch {color:#c2ceff; background:#303956}
+
+.summaryActions {display:flex; justify-content:center; gap:10px; flex-wrap:wrap}
+.summaryActions #export[hidden] {display:none}
+.summaryActions #export:not([hidden]) {padding-inline:16px; min-height:39px; font-size:14px}

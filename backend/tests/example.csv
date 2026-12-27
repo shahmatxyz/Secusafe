@@ -1,0 +1,7 @@
+transaction_id,timestamp,sender_account,receiver_account,amount,channel,city,sender_account_age_days
+EX001,2026-11-01 10:00:00,A,B,200000,card,Алматы,500
+EX002,2026-11-01 10:10:00,B,C,195000,card,Астана,12
+EX003,2026-11-01 10:20:00,C,D,190000,card,Шымкент,10
+EX004,2026-11-01 10:30:00,D,E,185000,atm,Алматы,8
+EX005,2026-11-02 12:00:00,X,Y,2500,mobile,Алматы,700
+EX006,2026-11-02 12:00:00,U,V,2800,mobile,Шымкент,600

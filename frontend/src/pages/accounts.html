@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<script>if (location.protocol === 'file:') location.replace('http://127.0.0.1:8765/accounts.html' + location.search)</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Счета — Secusafe</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Manrope:wght@700&display=swap">
+<link rel="stylesheet" href="style.css">
+<script>
+  const root = document.documentElement
+  const desktop = !matchMedia('(max-width:760px)').matches
+  root.classList.add('initializing')
+  root.classList.toggle('leftOpen',desktop && sessionStorage.getItem('leftOpen') !== 'false')
+  const savedWidth = JSON.parse(sessionStorage.getItem('leftWidths') || '{}')[!desktop]
+  if (savedWidth) root.style.setProperty('--left',savedWidth+'px')
+</script>
+<body>
+<header>
+  <button id="toggleLeft" aria-controls="left"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4" width="19" height="16" rx="3"/><path d="M9 4v16"/></svg></button>
+  <h1><a href="index.html">Secusafe</a></h1>
+  <button id="toggleRight" aria-controls="right"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4" width="19" height="16" rx="3"/><path d="M9 4v16"/></svg></button>
+</header>
+<aside id="left" aria-label="Левая панель">
+  <nav aria-label="Разделы">
+    <a href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m-5 5 5-5 5 5M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/></svg>Загрузка данных</a>
+    <a href="transactions.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18l-4-4m4 14H3l4 4"/></svg>Транзакции и риски</a>
+    <a href="accounts.html" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-6 10 6H2Zm3 3v6m7-6v6m7-6v6M2 21h20"/></svg>Счета</a>
+    <a href="graph.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4m-6.8 7 6.8 4"/></svg>Граф связей</a>
+  </nav>
+</aside>
+<main class="results accounts">
+  <h2>Счета</h2>
+  <div class="grid-scroll">
+    <table aria-label="Счета">
+      <thead><tr><th>Счёт</th><th>Макс. риск операции</th><th>Связанные операции</th><th>Граф связей</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <p id="empty"><a href="index.html">Загрузить CSV-файл</a></p>
+  </div>
+</main>
+<template id="operations"><main class="results">
+  <a class="back" href="accounts.html">← Все счета</a>
+  <h2>Транзакции и риски</h2>
+  <p class="legend">Подозрительная операция — риск от 70 из 100</p>
+  <div class="grid-scroll">
+    <table aria-label="Транзакции">
+      <thead><tr>
+        <th>Операция</th><th>Дата и время</th><th>Отправитель</th><th>Получатель</th>
+        <th>Сумма, ₸</th><th>Канал</th><th>Город</th><th title="Возраст счёта отправителя">Счёту отправителя, дней</th>
+        <th aria-sort="descending">Риск ↓</th><th aria-label="Индикатор риска"></th>
+      </tr></thead>
+      <tbody></tbody>
+    </table>
+    <p id="empty"><a href="index.html">Загрузить CSV-файл</a></p>
+  </div>
+</main></template>
+<script defer src="transactions.js"></script>
+<aside id="right" aria-label="Правая панель"><section class="tips"><h2>Счета</h2><p>Нажмите на строку счёта, чтобы увидеть сводку справа. Кнопка «Открыть граф» покажет связанные счета.</p></section><section id="accountInfo" tabindex="-1" hidden>
+      <h2></h2>
+      <dl>
+        <dt>Всего операций</dt><dd></dd>
+        <dt>Получено</dt><dd></dd>
+        <dt>Отправлено</dt><dd></dd>
+        <dt>Макс. риск операции</dt><dd></dd>
+        <dt>С риском от 70</dt><dd></dd>
+      </dl>
+      <a>Все операции счёта</a>
+      <a class="accountGraph">Открыть граф</a>
+    </section>
+<section id="details" hidden tabindex="-1">
+    <h2>Транзакция: <span></span></h2>
+    <dl class="scoreCard"><dt>Риск-скор</dt><dd class="scoreValue"></dd><dt>Уровень</dt><dd></dd></dl>
+    <details class="breakdown"><summary>Расчёт риска</summary><dl><dt>Правила · 65%</dt><dd></dd><dt>Isolation Forest · 35%</dt><dd></dd></dl></details>
+    <h3>Факторы по правилам</h3>
+    <ul></ul>
+    <dl>
+      <dt>Отправитель</dt><dd></dd>
+      <dt>Получатель</dt><dd></dd>
+      <dt>Сумма</dt><dd></dd>
+      <dt>Время</dt><dd></dd>
+    </dl>
+    <a>Посмотреть связи</a>
+    <a class="related">Связанные транзакции</a>
+  </section></aside>
+<script src="node_modules/lenis/dist/lenis.min.js"></script>
+<script src="analysis.js"></script>
+<script src="panels.js"></script>
+</body>
+</html>

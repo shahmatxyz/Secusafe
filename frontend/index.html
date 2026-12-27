@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<script>if (location.protocol === 'file:') location.replace('http://127.0.0.1:8765/index.html' + location.search)</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Загрузка данных — Secusafe</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Manrope:wght@700&display=swap">
+<link rel="stylesheet" href="style.css">
+<script>
+  const root = document.documentElement
+  const desktop = !matchMedia('(max-width:760px)').matches
+  root.classList.add('initializing')
+  root.classList.toggle('leftOpen',desktop && sessionStorage.getItem('leftOpen') !== 'false')
+  const savedWidth = JSON.parse(sessionStorage.getItem('leftWidths') || '{}')[!desktop]
+  if (savedWidth) root.style.setProperty('--left',savedWidth+'px')
+</script>
+<body>
+<header>
+  <button id="toggleLeft" aria-controls="left"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4" width="19" height="16" rx="3"/><path d="M9 4v16"/></svg></button>
+  <h1><a href="index.html">Secusafe</a></h1>
+  <button id="toggleRight" aria-controls="right"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4" width="19" height="16" rx="3"/><path d="M9 4v16"/></svg></button>
+</header>
+<aside id="left" aria-label="Левая панель">
+  <nav aria-label="Разделы">
+    <a href="index.html" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m-5 5 5-5 5 5M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/></svg>Загрузка данных</a>
+    <a href="transactions.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18l-4-4m4 14H3l4 4"/></svg>Транзакции и риски</a>
+    <a href="accounts.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-6 10 6H2Zm3 3v6m7-6v6m7-6v6M2 21h20"/></svg>Счета</a>
+    <a href="graph.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4m-6.8 7 6.8 4"/></svg>Граф связей</a>
+  </nav>
+</aside>
+<main class="upload">
+  <input hidden type="file" id="csv" accept=".csv">
+  <div id="drop">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M3 15v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4"/></svg>
+    <strong id="filename">Перетащите CSV-файл сюда</strong>
+    <button id="choose" type="button">Выбрать файл</button>
+    <button id="format" aria-controls="right">Формат таблицы?</button>
+  </div>
+  <div role="status" id="notice"></div>
+  <section hidden id="summary" aria-label="Сводка">
+    <dl>
+      <div><dt>Транзакции</dt><dd></dd></div>
+      <div><dt>Счета</dt><dd></dd></div>
+      <div><dt>Общая сумма</dt><dd></dd></div>
+    </dl>
+    <div class="summaryActions">
+      <a href="transactions.html">Результаты</a>
+      <a id="export" hidden download="result.csv">result.csv <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg></a>
+    </div>
+  </section>
+</main>
+
+<aside id="right" aria-label="Правая панель">
+  <section id="guide">
+    <h2>Загрузка данных</h2><p>Перетащите CSV в поле или нажмите «Выбрать файл». После расчёта нажмите «Результаты».</p><h2>Формат таблицы</h2>
+    <p>В CSV должно быть 8 столбцов с заголовками.</p>
+    <dl></dl>
+  </section>
+</aside>
+<script src="node_modules/lenis/dist/lenis.min.js"></script>
+<script src="analysis.js"></script>
+<script src="panels.js"></script>
+<script src="upload.js"></script>
+</body>
+</html>
