@@ -18,9 +18,3 @@ if (!fs.existsSync(stamp) || fs.readFileSync(stamp,'utf8') !== deps) {
 }
 if (process.argv[2]==='dev') run(python,['app.py'])
 if (process.argv[2]==='test') run(python,['-m','unittest','discover','-s','tests'])
-if (process.argv[2]==='build') {
-  for(const file of fs.readdirSync('src',{recursive:true})) {
-    if(file.endsWith('.js')) run(process.execPath,['--check',path.resolve('src',file)])
-  }
-  run(python,['-c','from app import ROOT, ASSETS; assert all((ROOT/p).is_file() for p in ASSETS.values())'])
-}

@@ -4,6 +4,8 @@ async function scoreBatch(batch) {
     headers:{'Content-Type':'application/json'},
     body:JSON.stringify(batch.records.map(row => row.slice(0,8)))
   })
+  if (response.status === 413) throw Error('Слишком большой файл для анализа. Уменьшите объём данных.')
+  if (!response.headers.get('content-type')?.includes('application/json')) throw Error('Сервис анализа временно недоступен.')
   const analysis = await response.json()
   if (!response.ok) throw Error(analysis.error || 'Не удалось рассчитать риск.')
   const maxima = Object.create(null)

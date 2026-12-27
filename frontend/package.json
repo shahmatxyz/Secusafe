@@ -1,11 +1,12 @@
 {
   "dependencies": {
-    "lenis": "1.3.26"
+    "lenis": "1.3.26",
+    "plotly.js-dist-min": "4.4.0"
   },
   "private": true,
   "scripts": {
     "dev": "node run.cjs dev",
     "test": "node run.cjs test",
-    "build": "node run.cjs build"
+    "build": "node build.cjs"
   }
 }

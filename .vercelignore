@@ -1,0 +1,9 @@
+INPUT/
+data/
+docs/
+backend/.venv/
+backend/tests/
+**/__pycache__/
+frontend/node_modules/
+frontend/dist/
+results.csv
