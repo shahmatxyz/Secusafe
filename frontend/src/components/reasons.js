@@ -21,7 +21,12 @@ function reasonContext(reason,row) {
   const [a,b,c,d,e] = reason.facts
   const money = value=>Number(value).toLocaleString('ru-RU')+' ₸'
   switch(reason.code) {
-    case 'f01': return a ? 'Перевод на '+money(amount)+' в '+a.toLocaleString('ru-RU',{maximumFractionDigits:1})+' раза больше суммы сравнения для этого отправителя ('+money(amount/a)+').' : 'Сумма перевода — '+money(amount)+'. Она превышает порог '+money(b)+'.'
+    case 'f01': {
+      const [ratio,count,enough,threshold,,relative] = reason.facts
+      if (enough && relative > 0) return 'Сумма существенно выше доступной истории отправителя: перевод на '+money(amount)+' примерно в '+ratio.toLocaleString('ru-RU',{maximumFractionDigits:1})+' раза больше медианы других операций этого отправителя. Для сравнения доступно '+count+' операций в файле.'
+      if (!enough) return 'Крупная сумма: перевод на '+money(amount)+'. В файле всего '+count+' других операций отправителя — этого недостаточно для надёжного сравнения с обычным поведением.'
+      return 'Крупная сумма: перевод на '+money(amount)+'. Она превышает порог '+money(threshold)+'. Сравнение с доступной историей отправителя не выявило превышения.'
+    }
     case 'f02': return 'Перевод сделан в '+a+'. Ночное окно — с 00:00 до 04:59.'
     case 'f03': return 'От первой до последней отправки прошло '+duration(b)+'. Всего переводов — '+a+'.'
     case 'f04': return 'На момент перевода возраст счёта '+a+' составлял '+b+' дн.'
