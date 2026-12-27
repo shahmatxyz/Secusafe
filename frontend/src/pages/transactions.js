@@ -55,6 +55,7 @@ window.addEventListener('pageshow', async () => {
   currentBatch = batch
   const records = batch?.records ?? []
   const fragment = document.createDocumentFragment()
+  let sortSteps = steps
   if (!template || filterAccount) {
     if (filterAccount) {
       document.querySelector('main h2').textContent = 'Операции счёта ' + filterAccount
@@ -103,11 +104,16 @@ window.addEventListener('pageshow', async () => {
     }
   } else {
     const accounts = new Set(records.flatMap(r=>[r[2],r[3]]))
-    for (const id of [...accounts].sort()) fragment.append(accountRow(id,batch.accountRisks?.[id],records,showAccountRow,chainParams))
+    if (steps.length) {
+      const byId = new Map(records.map(row=>[row[0],row]))
+      sortSteps = [...new Set(steps.flatMap(id=>byId.get(id)?.slice(2,4) || []))]
+      document.querySelector('main h2').textContent = 'Счета цепочки'
+    }
+    for (const id of steps.length ? sortSteps : [...accounts].sort()) fragment.append(accountRow(id,batch.accountRisks?.[id],records,showAccountRow,chainParams))
   }
   document.querySelector('#empty').hidden = !!fragment.childElementCount
   document.querySelector('tbody').replaceChildren(fragment)
-  configureSort(records, batch, !!template && !filterAccount, steps)
+  configureSort(records, batch, !!template && !filterAccount, sortSteps)
   const viewport = document.querySelector('.grid-scroll')
   const selected = document.querySelector('tr.selected')
   if (selected && template && !filterAccount) {

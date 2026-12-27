@@ -2,68 +2,29 @@
 
 Жюри оценивает по Положению: запуск по README за 5 минут (30 баллов), реальный ИИ, обработка ошибок, соответствие кейсу.
 
-## Дерево файлов (веб-приложение)
-```
-trace-lite/
-│
-├── README.md
-├── results.csv
-├── .gitignore
-│
-├── data/
-│   └── transactions.csv
-│
+## Структура Secusafe
+
+Дерево файлов и описание каталогов ведите только в этом документе. При изменении структуры обновляйте его здесь. В README оставляйте инструкции по запуску, пользовательские сценарии и схему потоков данных. Не добавляйте туда дерево репозитория, перечень папок или таблицу каталогов.
+
+```text
+Secusafe/
+├── README.md, results.csv, vercel.json, requirements.txt
+├── INPUT/               STRUCTURE.md и исходные материалы
+├── data/transactions.csv
 ├── frontend/
-│   ├── package.json
-│   ├── package-lock.json
-│   ├── .env.example
-│   ├── index.html
-│   └── src/
-│       ├── main.tsx
-│       ├── App.tsx
-│       │
-│       ├── pages/
-│       │   ├── OverviewPage.tsx
-│       │   ├── TransactionsPage.tsx
-│       │   ├── AccountsPage.tsx
-│       │   └── GraphPage.tsx
-│       │
-│       ├── components/
-│       │   ├── FileUpload.tsx
-│       │   ├── TransactionTable.tsx
-│       │   ├── RiskBadge.tsx
-│       │   ├── TransactionDetails.tsx
-│       │   └── AccountGraph.tsx
-│       │
-│       ├── services/
-│       │   ├── analysisService.ts
-│       │   └── apiClient.ts
-│       │
-│       ├── types/
-│       │   └── analysis.ts
-│       │
-│       └── styles/
-│           └── globals.css
-│
-├── backend/
-│   ├── requirements.txt
-│   ├── app.py
-│   │
-│   ├── analysis/
-│   │   ├── csv_loader.py
-│   │   ├── features.py
-│   │   ├── risk.py
-│   │   ├── graph.py
-│   │   └── export.py
-│   │
+│   ├── index.html, package.json, package-lock.json, .env.example
+│   ├── src/pages/       страницы сайта
+│   ├── src/components/  повторно используемые элементы
+│   ├── src/services/    общение с backend
+│   ├── src/types/       описание структуры данных
+│   ├── src/styles/      внешний вид
 │   └── tests/
-│       ├── test_csv_loader.py
-│       ├── test_features.py
-│       ├── test_risk.py
-│       └── test_export.py
-│
-└── docs/
-    └── presentation.pdf
+├── backend/
+│   ├── app.py, api_handler.py, assistant.py, requirements.txt
+│   ├── analysis/        csv_loader, features, config, engine, risk, graph, export
+│   └── tests/           test_csv_loader, test_features, test_risk, test_export и др.
+├── api/                 точки входа Vercel (risk.py, layout.py, chat.py)
+└── docs/                risk_algorithm.md, presentation.pdf
 ```
 
 ## Что обязательно в README (чек-лист жюри)
@@ -80,12 +41,12 @@ trace-lite/
 - [ ] Эффект в цифрах (₸/часы) — это 25 баллов пользы
 - [ ] Ограничения (честно — жюри верит тем, кто признаёт слабые места)
 - [ ] Сторонние компоненты (требование Положения п.5.6)
-- [ ] Команда и роли
+- [ ] Название команды и публичный Telegram
 
 ## Фронтенд
 
 ```
-frontend/
+frontend/src/
 ├── pages/       → страницы сайта
 ├── components/  → повторно используемые элементы
 ├── services/    → общение с бэкендом
@@ -136,14 +97,6 @@ Backend:
 - [библиотеки для анализа данных]
 
 Укажите здесь только технологии, которые действительно использованы.
-
-## Структура репозитория
-
-- `frontend/` — интерфейс приложения.
-- `backend/` — API и алгоритм анализа.
-- `data/` — вымышленные демо-данные.
-- `results.csv` — оценки организаторского набора.
-- `docs/` — дополнительные материалы.
 
 ## Требования для запуска
 
@@ -288,9 +241,7 @@ transaction_id,risk_score
 
 ## Команда
 
-- [Участник] — [роль и вклад].
-- [Участник] — [роль и вклад].
-- [Участник] — [роль и вклад].
+Указывайте только название команды и публичный Telegram для связи.
 
 ## Материалы
 

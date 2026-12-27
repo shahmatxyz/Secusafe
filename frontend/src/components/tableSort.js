@@ -11,7 +11,7 @@ export function configureSort(records, batch, accounts, steps) {
   for (const r of records) {
     if (accounts) {
       for (const id of new Set([r[2],r[3]])) {
-        if (!values.has(id)) values.set(id,{id,risk:batch.accountRisks?.[id] ?? -1,count:0})
+        if (!values.has(id)) values.set(id,{id,step:steps.indexOf(id),risk:batch.accountRisks?.[id] ?? -1,count:0})
         values.get(id).count++
       }
     } else {

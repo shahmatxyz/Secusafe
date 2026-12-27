@@ -73,4 +73,4 @@ function renderReasons(container,row,analysis,accountRows) {
   if (!accountRows && !analysis?.reasons?.length) container.textContent = 'Правила не выявили признаков риска.'
 }
 
-export {renderReasons}
+export {renderReasons, reasonContext}

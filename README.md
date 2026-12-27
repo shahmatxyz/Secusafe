@@ -28,9 +28,13 @@ npm run dev
 
 | Переменная | По умолчанию | Назначение |
 |---|---|---|
+| `GOOGLE_API_KEY` | — | Ключ Gemini для ответов Секки. Без ключа доступны локальные сводки |
+| `GEMINI_MODEL` | `gemini-3.1-flash-lite` | Модель для ответов |
 | `PORT` | `8765` | Порт локального сервера. Задаётся в оболочке перед запуском |
 
-Ключи API и файл `.env` не требуются. Демо и загрузка собственного CSV используют один алгоритм.
+Расчёт риска, граф и локальные сводки работают без API-ключа. Для диалога с Секки задайте серверную переменную `GOOGLE_API_KEY` в окружении или в корневом `.env.local`. В Vercel добавьте её в нужное окружение проекта и создайте новый деплой. Модель по умолчанию — `gemini-3.1-flash-lite`, её можно заменить через `GEMINI_MODEL`.
+
+При отправке вопроса сервер передаёт в Gemini вопрос, до шести сообщений текущего раздела и файла, а также контекст страницы. На странице счетов это сводки, на странице загрузки — итоги файла, на графе и в транзакциях — данные операций и оценки. Используйте вымышленные данные. Общая история чата сохраняется в localStorage браузера. При ограничении запросов Секки показывает время до повторной попытки и доступную локальную сводку.
 
 ## Данные и экспорт
 
@@ -67,40 +71,8 @@ flowchart LR
     Score --> UI
     UI -->|POST /api/layout| Graph[NetworkX]
     Graph --> Plot[Plotly в браузере]
+    UI -->|POST /api/chat| Assistant[Секки] --> Gemini
     UI --> Export[results.csv]
-```
-
-| Каталог | Что находится внутри |
-|---|---|
-| [frontend/src/pages](frontend/src/pages) | Страницы и сценарии загрузки, просмотра операций, счетов и графа. Входная страница — [frontend/index.html](frontend/index.html) |
-| [frontend/src/components](frontend/src/components) | Панели, навигация, строки таблиц, сортировка, карточки, объяснения, подписи графа и анимации |
-| [frontend/src/services](frontend/src/services) | HTTP-клиент, разбор CSV, работа с результатами, сжатие данных сессии и поиск цепочек |
-| [frontend/src/types](frontend/src/types) и [styles](frontend/src/styles) | Описание данных в JSDoc, границы уровней риска и CSS |
-| [backend/analysis](backend/analysis) | Загрузка CSV, конфигурация, извлечение признаков, модели, граф и экспорт |
-| [backend](backend) и [api](api) | Локальный сервер, общий HTTP-обработчик и две точки входа Vercel |
-| [backend/tests](backend/tests) и [frontend/tests](frontend/tests) | Тесты Python и JavaScript |
-| [data](data), [INPUT](INPUT), [docs](docs) | Демо-набор, исходные материалы организаторов, техническое описание алгоритма и [презентация](docs/presentation.pdf) |
-
-Дерево репозитория (категории каталогов — по [STRUCTURE.md](STRUCTURE.md); интерфейс написан на ванильном JavaScript, поэтому имена файлов фактические, а не `.tsx`):
-
-```text
-Secusafe/
-├── README.md, results.csv, STRUCTURE.md
-├── data/transactions.csv
-├── frontend/
-│   ├── index.html, package.json, package-lock.json, .env.example
-│   ├── src/pages/       страницы сайта
-│   ├── src/components/  повторно используемые элементы
-│   ├── src/services/    общение с backend
-│   ├── src/types/       описание структуры данных
-│   ├── src/styles/      внешний вид
-│   └── tests/
-├── backend/
-│   ├── app.py, requirements.txt
-│   ├── analysis/        csv_loader, features, config, engine, risk, graph, export
-│   └── tests/           test_csv_loader, test_features, test_risk, test_export и др.
-├── api/                 точки входа Vercel (risk.py, layout.py)
-└── docs/                risk_algorithm.md, presentation.pdf
 ```
 
 ## Стек и сторонние инструменты
@@ -122,7 +94,7 @@ npm run build
 npm test
 ```
 
-Сборка проверяет синтаксис модулей и формирует `frontend/dist`. Тесты проверяют разбор CSV, признаки, оценки, обе функции Vercel и совпадение выгрузки с корневым `results.csv`.
+Сборка проверяет синтаксис модулей и формирует `frontend/dist`. Тесты проверяют разбор CSV, признаки, оценки, три функции Vercel и совпадение выгрузки с корневым `results.csv`.
 
 Тесты backend запускаются из каталога `backend`: `.venv/bin/python -m unittest discover -s tests`.
 
@@ -141,14 +113,6 @@ npm test
 - Ограничения сервера — 4 МиБ на JSON-запрос и 1 500 счетов на граф. Объём сохранённых результатов ограничен квотой sessionStorage.
 - Используйте вымышленные данные. На Vercel записи передаются серверу по HTTPS. Для локального анализа запустите приложение на компьютере. Приложение хранит результаты в текущей вкладке браузера и не записывает загрузки на диск сервера.
 
-## Команда и авторы
+## Команда
 
-- **Название команды** — [заполнить]
-- **Авторы проекта** — [заполнить]
-- **Контакт для связи** — [заполнить]
-
-| Участник | Роль | Личный вклад |
-|---|---|---|
-| [Имя] | [Роль] | [Что реализовано] |
-| [Имя] | [Роль] | [Что реализовано] |
-| [Имя] | [Роль] | [Что реализовано] |
+**Generators** · [Telegram @seregold](https://t.me/seregold)

@@ -3,11 +3,9 @@ from http.server import BaseHTTPRequestHandler
 from urllib.parse import urlsplit
 
 if __package__:
-    from .analysis.risk import analyze
-    from .analysis.graph import layout
+    from .assistant import respond
 else:
-    from analysis.risk import analyze
-    from analysis.graph import layout
+    from assistant import respond
 
 
 class ApiHandler(BaseHTTPRequestHandler):
@@ -28,7 +26,7 @@ class ApiHandler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         path = urlsplit(self.path).path
-        if path not in ('/api/risk', '/api/layout') or path != getattr(self, 'route', path):
+        if path not in ('/api/risk', '/api/layout', '/api/chat') or path != getattr(self, 'route', path):
             return self.reply(404, {})
         host = self.headers.get('Host')
         origin = self.headers.get('Origin')
@@ -41,6 +39,8 @@ class ApiHandler(BaseHTTPRequestHandler):
             if not 0 < size <= 4 * 1024 * 1024:
                 return self.reply(413, {'error': 'Недопустимый размер данных.'})
             payload = json.loads(self.rfile.read(size))
+            if path == '/api/chat':
+                return self.reply(*respond(payload))
             if not isinstance(payload, list) or not payload:
                 raise ValueError('Нет данных для анализа.')
             if path == '/api/layout':
@@ -49,8 +49,16 @@ class ApiHandler(BaseHTTPRequestHandler):
                     raise ValueError('Некорректные связи.')
                 if len({i for e in payload for i in e}) > 1500:
                     raise ValueError('Граф превышает 1500 счетов.')
+                if __package__:
+                    from .analysis.graph import layout
+                else:
+                    from analysis.graph import layout
                 result = layout(payload)
             else:
+                if __package__:
+                    from .analysis.risk import analyze
+                else:
+                    from analysis.risk import analyze
                 result = analyze(payload)
         except ValueError as exc:
             msg = str(exc)

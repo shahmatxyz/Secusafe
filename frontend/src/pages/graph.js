@@ -23,6 +23,7 @@ const highlight = document.querySelector('#highlight')
 let candidates = [], chainIndex = 0, isolated = false
 function updateChain() {
   const path = candidates[chainIndex]
+  if (plot.assistantView) plot.assistantView.chain = path?.map(row=>row[0])
   chainBox.hidden = !records.length
   document.querySelector('#chainBody').hidden = !path
   document.querySelector('#chainTitle').textContent = path ? 'Возможная цепочка' : 'Подходящих цепочек не найдено'
@@ -90,8 +91,23 @@ function setFocus() {
     candidates.push(path)
     path.forEach(r=>covered.add(r))
   }
+  const steps = params.getAll('step')
+  if (steps.length) {
+    let path
+    for (const candidate of chains) {
+      const start = candidate.findIndex(row => row[0] === steps[0])
+      if (start >= 0 && steps.every((id,i) => candidate[start+i]?.[0] === id)) {
+        path = candidate.slice(start,start+steps.length)
+        break
+      }
+    }
+    if (path) {
+      candidates = [path,...candidates.filter(item => item.length !== path.length || item.some((row,i)=>row !== path[i]))]
+      isolated = true
+    }
+  }
   updateChain()
-  resetGraph.hidden = !focusIds.size
+  resetGraph.hidden = !focusIds.size && !isolated
   refresh()
 }
 function focusGraph(key,id) {
@@ -115,6 +131,10 @@ let revision = 0
 async function draw() {
   const request = ++revision
   const rows = isolated ? candidates[chainIndex] : nearby.filter(r=>!flagged.checked || r[8]>=70)
+  plot.assistantView = {
+    ids:rows.map(row => row[0]), chain:candidates[chainIndex]?.map(row => row[0]),
+    isolated, mode:mode.value, highRiskOnly:flagged.checked
+  }
   if (!rows.length) {
     if (plot.data) Plotly.purge(plot)
     caption.textContent = records.length ? 'Нет операций с таким риском' : 'Загрузите CSV-файл в разделе «Загрузка данных»'

@@ -13,6 +13,7 @@ let revision = 0
 async function load(files) {
   const request = ++revision
   report.hidden = true
+  zone.setAttribute('aria-busy','true')
   statusText.textContent = 'Чтение файла…'
   try {
     if (files === 'demo') {
@@ -27,7 +28,7 @@ async function load(files) {
     let text
     try { text = new TextDecoder('utf-8',{fatal:true}).decode(bytes) }
     catch { text = new TextDecoder('windows-1251').decode(bytes) }
-    const batch = {...summarize(text), name:file.name}
+    const batch = {...summarize(text), name:file.name, chatId:crypto.randomUUID()}
     statusText.textContent = 'Расчёт риска…'
     await scoreBatch(batch)
     if (request !== revision) return
@@ -45,6 +46,8 @@ async function load(files) {
     report.hidden = !sessionStorage.getItem('secusafe.batch')
     statusText.textContent = error.name === 'QuotaExceededError' ? 'Недостаточно места в браузере для этой таблицы.'
       : error instanceof TypeError ? 'Сервис анализа недоступен. Повторите попытку позже.' : error.message
+  } finally {
+    if (request === revision) zone.removeAttribute('aria-busy')
   }
 }
 zone.onclick = e => {

@@ -1,3 +1,4 @@
+import {createAssistant} from './assistantChat.js'
 const viewKey = () => 'secusafe.view:' + location.pathname + location.search
 const previousView = JSON.parse(sessionStorage.getItem(viewKey()) || '{}')
 function rightContent() {
@@ -33,25 +34,37 @@ function restorePanelScroll() {
 }
 window.addEventListener('pageshow',restorePanelScroll)
 const narrow = matchMedia('(max-width:760px)')
-const buttons = [...document.querySelectorAll('header button')]
-function setPanel(index, open) {
+const buttons = [document.querySelector('#toggleLeft'),document.querySelector('#toggleRight')]
+const right = document.querySelector('#right')
+const assistant = createAssistant(right,buttons[1],()=>{
+  if (narrow.matches) setPanel(0,false)
+  setPanel(1,true,true)
+})
+function setPanel(index, open, chat = false) {
+  if (index === 1 && open) assistant.show(chat)
   const button = buttons[index]
   const panel = document.getElementById(button.getAttribute('aria-controls'))
   if (index === 0 && !narrow.matches) sessionStorage.setItem('leftOpen',open)
+  if (index === 1 && !open) sessionStorage.removeItem('secusafe.chat.open')
   panel.inert = !open
   panel.setAttribute('aria-hidden', !open)
   button.setAttribute('aria-expanded', open)
   button.title = (open ? 'Свернуть' : 'Развернуть') + (index ? ' правую' : ' левую') + ' панель'
   button.setAttribute('aria-label', button.title)
 }
+const resumeChat = sessionStorage.getItem('secusafe.chat.open') === 'true'
 buttons.forEach((button,i) => {
-  setPanel(i,i === 1 ? !!previousView.open : !narrow.matches && sessionStorage.getItem('leftOpen') !== 'false')
+  const leftOpen = !narrow.matches && sessionStorage.getItem('leftOpen') !== 'false'
+  setPanel(i,i === 1 ? resumeChat || !!previousView.open : leftOpen,resumeChat)
   button.onclick = () => {
     if (narrow.matches) setPanel(1-i,false)
-    setPanel(i,button.getAttribute('aria-expanded') !== 'true')
+    setPanel(i,button.getAttribute('aria-expanded') !== 'true',right.classList.contains('chatOpen'))
   }
 })
-narrow.onchange = () => buttons.forEach((_,i) => setPanel(i,i === 0 && !narrow.matches && sessionStorage.getItem('leftOpen') !== 'false'))
+narrow.onchange = () => {
+  setPanel(0,!narrow.matches && sessionStorage.getItem('leftOpen') !== 'false')
+  if (!right.classList.contains('chatOpen')) setPanel(1,false)
+}
 document.querySelector('#left nav').insertAdjacentHTML('afterend', `
   <div class="teamLinks">
     <a href="https://github.com/shahmatxyz/Secusafe" target="_blank" rel="noopener" aria-label="GitHub" title="Secusafe на GitHub">
@@ -72,16 +85,8 @@ team.innerHTML = `
   <form method="dialog"><button aria-label="Закрыть">×</button></form>
   <small>Команда</small>
   <h2 id="teamName">Generators</h2>
-  <small>Участники</small>
-  <dl>
-    <dt>[имя скрыто]</dt><dd>4DeFold</dd>
-    <dt>[имя скрыто]</dt><dd>aboba37</dd>
-    <dt>[имя скрыто]</dt><dd>axeelity</dd>
-  </dl>
-  <small>Контакты</small>
   <dl>
     <dt>Telegram</dt><dd><a href="https://t.me/seregold" target="_blank" rel="noopener">@seregold</a></dd>
-    <dt>Телефон</dt><dd><a href="tel:[номер скрыт]">[номер скрыт]</a></dd>
   </dl>
 `
 document.body.append(team)

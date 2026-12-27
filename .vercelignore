@@ -6,3 +6,5 @@ backend/tests/
 frontend/node_modules/
 frontend/dist/
 results.csv
+.env*
+.DS_Store

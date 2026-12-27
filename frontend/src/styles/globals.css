@@ -339,7 +339,6 @@ body:has(#right[aria-hidden=false]) #trail {right:calc(var(--right) + 16px)}
 .teamDialog h2 {margin:4px 0 24px; font-size:24px}
 .teamDialog small {color:#aaaab4; letter-spacing:.09em; text-transform:uppercase; font-size:11px}
 .teamDialog dl {display:grid; grid-template-columns:1fr auto; gap:12px; margin:12px 0 0}
-.teamDialog dl:first-of-type {padding-bottom:20px; margin-bottom:20px; border-bottom:1px solid var(--line)}
 .teamDialog dd {margin:0; text-align:right; color:#bcbcc4}
 .teamDialog a {color:#aacaff}
 .teamDialog a:hover {text-decoration:underline}
@@ -351,5 +350,97 @@ body:has(#right[aria-hidden=false]) #trail {right:calc(var(--right) + 16px)}
 .favorites {width:auto; height:32px; padding:0 10px; border:1px solid var(--line); font:500 13px Inter,system-ui; white-space:nowrap}
 .favorites[aria-pressed=true] {background:#ffcf6414; border-color:#ffcf6466}
 .results td .seen[hidden] {visibility:hidden}
-.results td .seen {background:none; border-radius:0; display:inline-block; margin-left:8px; width:11px; height:6px; vertical-align:3px;
-  transform:rotate(-45deg); border:solid #86daba; border-width:0 0 2px 2px}
+.results td .seen {display:inline-block; width:15px; height:15px; margin-left:7px; vertical-align:-3px;
+  background:radial-gradient(circle,#8fc9bc 0 2px,transparent 2.5px); position:relative}
+.seen::before {content:""; position:absolute; inset:2px; border:1.4px solid #8fc9bc;
+  border-radius:75% 12%; transform:rotate(45deg)}
+
+/* Shared right panel */
+#right {container-type:inline-size}
+#openChat {display:grid; place-items:center; padding:0; margin-right:3px}
+body:has(#right[aria-hidden=false]) #openChat {display:none}
+body:has(#right[aria-hidden=true]) #trail {right:96px}
+.panelModes {position:absolute; inset:0 0 auto; height:var(--bar); display:flex; align-items:stretch;
+  padding:0 51px 0 12px; gap:8px; border-bottom:1px solid var(--line); background:var(--panel)}
+.panelModes button {display:flex; align-items:center; justify-content:center; gap:6px; width:auto;
+  height:100%; padding:0 8px; font:500 13px Inter,system-ui; border-radius:0; white-space:nowrap}
+.panelModes button[aria-pressed=true] {color:white; box-shadow:inset 0 -2px #91e1c5}
+#right.chatOpen > section {display:none!important}
+@container (max-width:282px) {
+  .panelModes {gap:2px; padding-left:9px}
+  .panelModes button {padding:0 4px; font-size:12px}
+  .panelModes .secki {display:none}
+}
+@container (max-width:222px) {
+  .panelModes .secki {display:inline-block}
+  .panelModes button > span:last-child {position:absolute; clip-path:inset(50%); width:1px; overflow:hidden}
+}
+@media(max-width:760px) {
+  body:has(#right[aria-hidden=false]) header > :is(h1,#toggleLeft,#trail) {visibility:hidden}
+  body:has(#right[aria-hidden=false]) #toggleRight {position:absolute; right:8px}
+}
+
+.secki {display:inline-block; position:relative; width:1em; height:1em; flex:none;
+  font-size:27px; background:var(--secki-fur) center/contain no-repeat}
+#openChat .secki {font-size:32px}
+.secki::before,.secki::after {content:""; position:absolute; top:33%; left:34%; width:8%; height:25%;
+  background:#112932; border-radius:1em; box-shadow:0 .015em .02em #eafff580}
+.secki::after {left:58%}
+.botScene {display:grid; place-items:center; height:144px; margin-bottom:10px;
+  background:radial-gradient(ellipse closest-side,#58d7bb20,transparent)}
+.botScene .secki {font-size:min(112px,47cqw)}
+@media(prefers-reduced-motion:no-preference) {
+  .botScene .secki {animation:seckiFloat 4s ease-in-out infinite}
+  .botScene .secki::before,.botScene .secki::after {animation:seckiBlink 5s infinite}
+  #right[aria-hidden=true] .botScene .secki {animation-play-state:paused}
+  #right details::details-content {
+    display:block; overflow:clip; interpolate-size:allow-keywords; height:0; opacity:0;
+    transition:height 260ms cubic-bezier(.2,.7,.25,1),opacity 190ms ease,content-visibility 260ms allow-discrete;
+  }
+  #right details[open]::details-content {height:auto; opacity:1}
+}
+@keyframes seckiFloat {50% {transform:translateY(-5px) rotate(-4deg)}}
+@keyframes seckiBlink {0%,45%,49%,100% {transform:scaleY(1)} 47% {transform:scaleY(.08)}}
+.scanRows {display:none}
+#drop[aria-busy=true] + .scanRows {display:grid; gap:5px; position:relative; width:min(320px,80%); margin:24px auto 0; overflow:hidden}
+.scanRows i {height:5px; border-radius:5px; background:linear-gradient(90deg,#4b8277 16%,transparent 16% 20%,#39454e 20% 66%,transparent 66% 70%,#376357 70%)}
+.scanRows i:nth-child(even) {width:85%}
+.scanRows::after {content:""; position:absolute; inset:0 auto 0 0; width:25%; background:linear-gradient(90deg,transparent,#8bffda80); border-right:2px solid #aaffdc}
+@media(prefers-reduced-motion:no-preference) {
+  .scanRows::after {animation:scanTable 1.25s ease-in-out infinite}
+}
+@keyframes scanTable {from {transform:translateX(-100%)} to {transform:translateX(410%)}}
+#drop[aria-busy=true] ~ #notice {text-align:center; color:#abead7}
+
+/* Local conversation */
+#assistantChat:not([hidden]) {position:absolute; inset:var(--bar) 0 0; display:flex; flex-direction:column}
+.chatScroll {flex:1; overflow:auto; display:flex; flex-direction:column; padding:18px; overscroll-behavior:contain}
+.chatWelcome {text-align:center; margin:auto 0}
+.chatWelcome h2 {font:700 21px Manrope,system-ui; letter-spacing:-.5px; margin:0}
+.chatWelcome p,.chatNote {color:#aeafb9; font-size:13px; margin:6px 0 0}
+.chatPrompts {display:grid; gap:7px; margin-top:30px}
+.chatPrompts button {height:auto; width:100%; padding:11px 12px; border:1px solid #383940; border-radius:12px;
+  color:#dedee5; font:400 13px/1.45 Inter,system-ui; text-align:left}
+.chatPrompts button:hover {border-color:#769c92; color:#bcf4e2}
+.hasMessages .chatPrompts,.hasMessages .botScene::before,.hasMessages .botScene::after {display:none}
+.hasMessages .chatWelcome {margin:0 0 24px}
+.hasMessages .botScene {height:72px}
+.hasMessages .secki {font-size:74px}
+.hasMessages h2 {font-size:17px}
+.chatQuestion {white-space:pre-wrap; overflow-wrap:anywhere; width:fit-content; max-width:90%; margin:8px 0 0 auto;
+  background:#25443e; color:#effff9; border-radius:15px 15px 4px 15px; padding:10px 14px; line-height:1.5}
+.chatComposer {margin:12px 14px 0; padding:8px; display:flex; align-items:flex-end; gap:6px; background:var(--hover);
+  border:1px solid #42434c; border-radius:17px}
+.chatComposer:focus-within {border-color:#82cdb6}
+.chatComposer textarea {flex:1; min-width:0; min-height:32px; max-height:120px; resize:none; background:none;
+  border:0; outline:none; padding:6px; font:14px/20px Inter,system-ui; color:white}
+.chatComposer textarea::placeholder {color:#adaeb7}
+.chatComposer button {flex:none; width:32px; height:32px; padding:7px; border-radius:50%; background:#91e1c5; color:#13342c}
+.chatComposer button:disabled {background:#414249; color:#bcbcc4; cursor:default}
+.chatNote {font-size:11px; line-height:1.45; text-align:center; margin:9px 18px 14px}
+.chatAnswer {white-space:pre-wrap; overflow-wrap:anywhere; line-height:1.55; font-size:13px; margin:16px 0 22px}
+.chatAnswer small {display:block; color:#a1dbc9; margin-bottom:6px; font-weight:600}
+.chatAnswer a {color:#9ce8d2; text-decoration:underline; text-underline-offset:3px}
+.chatAnswer div {margin-top:10px}
+.chatProgress {padding:8px 18px; font-size:12px; color:#a5e6cf}
+.chatAnswer div a {display:inline-block; padding:4px 0}
