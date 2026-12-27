@@ -2,7 +2,7 @@ import pandas as pd
 from . import RiskEngine, REQUIRED_COLUMNS, FEATURE_NAMES
 
 LEVELS = {'low': 'Низкий', 'medium': 'Средний', 'high': 'Высокий'}
-TRACE_CONFIG = {'levels': [
+TRACE_CONFIG = {'ml': {'hybrid_rule_weight': 0.90}, 'levels': [
     {'max': 39, 'name': 'low'},
     {'max': 69, 'name': 'medium'},
     {'max': 100, 'name': 'high'},

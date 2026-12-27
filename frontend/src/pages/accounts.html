@@ -23,7 +23,7 @@
 <aside id="left" aria-label="Левая панель">
   <nav aria-label="Разделы">
     <a href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m-5 5 5-5 5 5M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/></svg>Загрузка данных</a>
-    <a href="transactions.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18l-4-4m4 14H3l4 4"/></svg>Транзакции и риски</a>
+    <a href="transactions.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18l-4-4m4 14H3l4 4"/></svg>Транзакции</a>
     <a href="accounts.html" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-6 10 6H2Zm3 3v6m7-6v6m7-6v6M2 21h20"/></svg>Счета</a>
     <a href="graph.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4m-6.8 7 6.8 4"/></svg>Граф связей</a>
   </nav>
@@ -40,7 +40,7 @@
 </main>
 <template id="operations"><main class="results">
   <a class="back" href="accounts.html">← Все счета</a>
-  <h2>Транзакции и риски</h2>
+  <h2>Транзакции</h2>
   <p class="legend riskLegend">
     <span title="Низкий риск"><i role="img" aria-label="Низкий риск" data-risk="low"></i>0–39</span>
     <span title="Средний риск"><i role="img" aria-label="Средний риск" data-risk="medium"></i>40–69</span>
@@ -79,7 +79,7 @@
 <section id="details" hidden tabindex="-1">
     <h2>Транзакция: <span></span></h2>
     <dl class="scoreCard"><dt>Риск-скор</dt><dd class="scoreValue"></dd><dt>Уровень</dt><dd></dd></dl>
-    <details class="breakdown"><summary>Расчёт риска</summary><dl><dt>Правила · 65%</dt><dd></dd><dt>Isolation Forest · 35%</dt><dd></dd></dl></details>
+    <details class="breakdown"><summary>Расчёт риска</summary><dl><dt>Правила · 90%</dt><dd></dd><dt>Isolation Forest · 10%</dt><dd></dd></dl></details>
     <h3>Причины</h3>
     <div class="reasons"></div>
     <dl>

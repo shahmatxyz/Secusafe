@@ -960,7 +960,7 @@ class RiskEngine:
             score = ml
         elif method == 'hybrid':
             weight = self.config['ml']['hybrid_rule_weight']
-            score = np.floor(np.clip(weight * rule + (1 - weight) * ml, 0, 100) + 0.5).astype(int)
+            score = np.floor(np.clip(np.round(weight * rule + (1 - weight) * ml, 12), 0, 100) + 0.5).astype(int)
         else:
             raise ValueError('method must be rules, isolation-forest, or hybrid.')
         output = pd.DataFrame({'transaction_id': frame.transaction_id, 'risk_score': score})

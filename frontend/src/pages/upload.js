@@ -41,8 +41,10 @@ function summarize(text) {
   const columns = (data.next().value || []).map(s=>s.toLowerCase())
   const indices = schema.map(([key])=>columns.indexOf(key))
   const risk = columns.findIndex(key=>['risk','risk_score'].includes(key))
-  if (indices.includes(-1) || columns.length !== 8 + Number(risk >= 0)) {
-    throw Error('Проверьте названия восьми столбцов в разделе «Формат таблицы?».')
+  const missing = schema.filter((_,i)=>indices[i] === -1).map(([key])=>key)
+  if (missing.length) throw Error('В CSV отсутствуют столбцы: ' + missing.join(', ') + '.')
+  if (columns.length !== schema.length + Number(risk >= 0)) {
+    throw Error('В CSV есть лишние или повторяющиеся столбцы. Проверьте «Формат таблицы?».')
   }
   const records = []
   const accounts = new Set()
@@ -73,7 +75,7 @@ async function load(files) {
   report.hidden = true
   statusText.textContent = 'Чтение файла…'
   try {
-    if (files.length !== 1 || !/\.csv$/i.test(files[0].name)) throw Error('Выберите один файл в формате CSV.')
+    if (files.length !== 1) throw Error('Выберите один файл в формате CSV.')
     const file = files[0]
     const bytes = await file.arrayBuffer()
     if (request !== revision) return
@@ -84,7 +86,10 @@ async function load(files) {
     statusText.textContent = 'Расчёт риска…'
     await scoreBatch(batch)
     if (request !== revision) return
-    sessionStorage.setItem('secusafe.batch', JSON.stringify(batch))
+    statusText.textContent = 'Сохранение результатов…'
+    const packed = await encodeBatch(batch)
+    if (request !== revision) return
+    sessionStorage.setItem('secusafe.batch', packed)
     for (const key of Object.keys(sessionStorage)) {
       if (key.startsWith('secusafe.view:') || key.startsWith('secusafe.last:')) sessionStorage.removeItem(key)
     }
@@ -152,5 +157,6 @@ function display(batch) {
       {duration:320,delay:120,easing:'cubic-bezier(.22,1,.36,1)',fill:'backwards'})
   }
 }
-const saved = sessionStorage.getItem('secusafe.batch')
-if (saved) display(JSON.parse(saved))
+readBatch().then(saved=>{
+  if (saved && !revision) display(saved)
+}).catch(()=>{statusText.textContent='Не удалось прочитать предыдущую загрузку. Выберите CSV ещё раз.'})
