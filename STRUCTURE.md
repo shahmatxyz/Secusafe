@@ -4,42 +4,66 @@
 
 ## Дерево файлов (веб-приложение)
 ```
-sat-coach-ai/
-├── README.md                  ← ГЛАВНЫЙ файл. Жюри читает только его + демо
-├── .env.example               ← какие ключи нужны (без секретов!)
+trace-lite/
+│
+├── README.md
+├── results.csv
 ├── .gitignore
-├── package.json               ← npm install + npm run dev должны работать
+│
 ├── data/
-│   ├── demo-questions.json    ← демо-данные из кейса (жюри не ищет данные)
-│   └── SOURCES.md             ← откуда задания/данные (честность по п.5.6)
-├── src/
-│   ├── app/                   ← страницы (Next.js) или pages/
-│   ├── components/            ← UI компоненты
-│   ├── lib/
-│   │   ├── ai.ts              ← ВЕСЬ ИИ в одном месте (промпты, классификация)
-│   │   ├── fallback.ts        ← что если LLM упал (жюри это любит)
-│   │   └── forecast.ts        ← расчёт эффекта/прогноза (цифры для презентации)
-│   └── ...
-├── public/                    ← картинки, favicon
-└── tests/                     ← хотя бы 3–5 тестов (npm test)
-```
-
-## Дерево файлов (Telegram-бот)
-```
-order-bot/
-├── README.md                  ← тот же шаблон, но запуск = python bot.py
-├── .env.example               ← BOT_TOKEN, LLM_API_KEY
-├── requirements.txt           ← pip install -r requirements.txt
-├── bot.py                     ← точка входа (один файл — нормально для бота)
-├── handlers/                  ← start.py, order.py, support.py
-├── services/
-│   ├── ai_parser.py           ← парсинг запроса в заказ (LLM + правила)
-│   ├── menu.py                ← меню 8 брендов, цены, халяль-флаги
-│   └── eta.py                 ← расчёт времени доставки (OSRM/правила)
-├── data/
-│   └── menu.json              ← меню с ценами (демо)
-└── tests/
-    └── test_parser.py
+│   └── transactions.csv
+│
+├── frontend/
+│   ├── package.json
+│   ├── package-lock.json
+│   ├── .env.example
+│   ├── index.html
+│   └── src/
+│       ├── main.tsx
+│       ├── App.tsx
+│       │
+│       ├── pages/
+│       │   ├── OverviewPage.tsx
+│       │   ├── TransactionsPage.tsx
+│       │   ├── AccountsPage.tsx
+│       │   └── GraphPage.tsx
+│       │
+│       ├── components/
+│       │   ├── FileUpload.tsx
+│       │   ├── TransactionTable.tsx
+│       │   ├── RiskBadge.tsx
+│       │   ├── TransactionDetails.tsx
+│       │   └── AccountGraph.tsx
+│       │
+│       ├── services/
+│       │   ├── analysisService.ts
+│       │   └── apiClient.ts
+│       │
+│       ├── types/
+│       │   └── analysis.ts
+│       │
+│       └── styles/
+│           └── globals.css
+│
+├── backend/
+│   ├── requirements.txt
+│   ├── app.py
+│   │
+│   ├── analysis/
+│   │   ├── csv_loader.py
+│   │   ├── features.py
+│   │   ├── risk.py
+│   │   ├── graph.py
+│   │   └── export.py
+│   │
+│   └── tests/
+│       ├── test_csv_loader.py
+│       ├── test_features.py
+│       ├── test_risk.py
+│       └── test_export.py
+│
+└── docs/
+    └── presentation.pdf
 ```
 
 ## Что обязательно в README (чек-лист жюри)
@@ -57,6 +81,17 @@ order-bot/
 - [ ] Ограничения (честно — жюри верит тем, кто признаёт слабые места)
 - [ ] Сторонние компоненты (требование Положения п.5.6)
 - [ ] Команда и роли
+
+## Фронтенд
+
+```
+frontend/
+├── pages/       → страницы сайта
+├── components/  → повторно используемые элементы
+├── services/    → общение с бэкендом
+├── types/       → описание структуры данных
+└── styles/      → внешний вид
+```
 
 ## Частые ошибки, за которые снимают баллы
 - README без запуска / запуск требует ручных правок → 0–14 баллов из 30
