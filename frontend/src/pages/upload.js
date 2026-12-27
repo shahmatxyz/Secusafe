@@ -36,7 +36,7 @@ async function load(files) {
     if (request !== revision) return
     sessionStorage.setItem('secusafe.batch', packed)
     for (const key of Object.keys(sessionStorage)) {
-      if (key.startsWith('secusafe.view:') || key.startsWith('secusafe.last:')) sessionStorage.removeItem(key)
+      if (key.startsWith('secusafe.marks:') || key.startsWith('secusafe.view:') || key.startsWith('secusafe.last:')) sessionStorage.removeItem(key)
     }
     display(batch)
     statusText.textContent = ''

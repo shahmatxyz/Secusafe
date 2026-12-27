@@ -26,11 +26,106 @@ export function configureSort(records, batch, accounts, steps) {
     anchor.before(bar)
     controls = document.createElement('div')
     controls.className = 'sortControls'
-    controls.innerHTML = '<select id="sortField" aria-label="Сортировать"></select><button id="sortDirection" type="button"></button>'
+    controls.innerHTML = '<button class="favorites" type="button" aria-pressed="false">Избранное</button><input type="search" placeholder="Поиск по таблице" aria-label="Поиск по таблице"><select id="sortField" aria-label="Сортировать"></select><button id="sortDirection" type="button"></button>'
     bar.append(anchor,controls)
   }
+  const search = controls.querySelector('input')
+  const favorites = controls.querySelector('.favorites')
+  const prefix = 'secusafe.marks:' + (accounts ? 'account:' : 'transaction:')
+  const entries = Array.from(body.rows, row => {
+    const id = row.dataset.id
+    const key = prefix + id
+    const cells = Array.from(row.cells, cell => cell.textContent.toLowerCase())
+    const star = document.createElement('button')
+    star.type = 'button'
+    star.className = 'star'
+    star.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path stroke-linejoin="round" d="m12 2 3 6.5 7 1-5 5 1.2 7-6.2-3.4-6.2 3.4 1.2-7-5-5 7-1Z"/></svg>'
+    row.cells[0].prepend(star)
+    const seen = document.createElement('i')
+    seen.className = 'seen'
+    seen.title = 'Просмотрено'
+    seen.setAttribute('role','img')
+    seen.setAttribute('aria-label','Просмотрено')
+    row.cells[0].append(seen)
+    function refresh() {
+      const state = sessionStorage.getItem(key) || ''
+      const saved = state.includes('star')
+      star.setAttribute('aria-pressed',saved)
+      star.title = saved ? 'Убрать из избранного' : 'Добавить в избранное'
+      star.setAttribute('aria-label',star.title + ' · ' + id)
+      seen.hidden = !state.includes('seen')
+    }
+    function update(saved, viewed) {
+      const value = (saved ? 'star' : '') + (viewed ? 'seen' : '')
+      if (value) sessionStorage.setItem(key,value)
+      else sessionStorage.removeItem(key)
+      refresh()
+    }
+    refresh()
+    star.onclick = event => {
+      event.stopPropagation()
+      update(star.getAttribute('aria-pressed') !== 'true', !seen.hidden)
+      filterRows()
+    }
+    row.addEventListener('click', event => {
+      if (!event.target.closest('button') && seen.hidden)
+        update(star.getAttribute('aria-pressed') === 'true',true)
+    },true)
+    if (row.classList.contains('selected')) update(star.getAttribute('aria-pressed') === 'true',true)
+    return {row,star,cells}
+  })
+  let message = document.querySelector('#noMatches')
+  if (!message) {
+    message = document.createElement('p')
+    message.id = 'noMatches'
+    message.setAttribute('role','status')
+    message.textContent = 'Ничего не найдено'
+    document.querySelector('#empty').after(message)
+  }
+  function filterRows() {
+    const query = search.value.trim().toLowerCase()
+    const onlySaved = favorites.getAttribute('aria-pressed') === 'true'
+    const matches = CSS.highlights ? new Highlight() : null
+    let count = 0
+    let savedCount = 0
+    for (const {row,star,cells} of entries) {
+      const saved = star.getAttribute('aria-pressed') === 'true'
+      if (saved) savedCount++
+      row.hidden = (onlySaved && !saved) || !cells.some(text => text.includes(query))
+      if (row.hidden) continue
+      count++
+      if (!query || !matches) continue
+      const walker = document.createTreeWalker(row,NodeFilter.SHOW_TEXT)
+      while (walker.nextNode()) {
+        const node = walker.currentNode
+        const text = node.data.toLowerCase()
+        if (text.length !== node.length) continue
+        let start = text.indexOf(query)
+        while (start !== -1) {
+          const range = new Range()
+          range.setStart(node,start)
+          range.setEnd(node,start + query.length)
+          matches.add(range)
+          start = text.indexOf(query,start + query.length)
+        }
+      }
+    }
+    if (matches) CSS.highlights.set('search-results',matches)
+    favorites.textContent = 'Избранное · ' + savedCount
+    message.textContent = onlySaved && !savedCount ? 'Нажмите звезду в строке, чтобы добавить её в избранное' : 'Ничего не найдено'
+    message.hidden = (!query && !onlySaved) || count > 0
+  }
+  favorites.onclick = () => {
+    favorites.setAttribute('aria-pressed',favorites.getAttribute('aria-pressed') !== 'true')
+    search.oninput()
+  }
+  search.oninput = () => {
+    filterRows()
+    body.closest('.grid-scroll').scrollTop = 0
+  }
+  filterRows()
   const field = controls.querySelector('select')
-  const toggle = controls.querySelector('button')
+  const toggle = controls.querySelector('#sortDirection')
   const defaultOrder = key => ['id','step'].includes(key) ? 'ascending' : 'descending'
   const initial = field.value || previousView.sort || (steps.length ? 'step' : accounts ? 'id' : 'risk')
   field.replaceChildren(...Object.entries(fields).map(([key,[label]])=>new Option(label,key)))

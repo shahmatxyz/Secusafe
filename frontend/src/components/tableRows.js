@@ -72,7 +72,7 @@ function accountRow(id, score, records, showAccountRow, chainParams) {
   row.onkeydown = e => {
     if (e.target === row && ['Enter',' '].includes(e.key)) {
       e.preventDefault()
-      showAccountRow(row,records)
+      row.click()
     }
   }
   return row
