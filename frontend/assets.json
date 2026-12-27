@@ -1,0 +1,14 @@
+{
+  "index.html": "index.html",
+  "style.css": "src/styles/globals.css",
+  "panels.js": "src/components/panels.js",
+  "analysis.js": "src/services/analysis.js",
+  "graph.js": "src/pages/graph.js",
+  "transactions.js": "src/pages/transactions.js",
+  "accounts.html": "src/pages/accounts.html",
+  "transactions.html": "src/pages/transactions.html",
+  "graph.html": "src/pages/graph.html",
+  "upload.js": "src/pages/upload.js",
+  "lenis.min.js": "node_modules/lenis/dist/lenis.min.js",
+  "plotly.min.js": "node_modules/plotly.js-dist-min/plotly.min.js"
+}

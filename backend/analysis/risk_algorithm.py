@@ -906,7 +906,7 @@ class RiskEngine:
             max_samples = min(max_samples, len(frame))
         else:
             max_samples = max(1, int(max_samples * len(frame)))
-        model = IsolationForest(n_estimators=params['n_estimators'], max_samples=max_samples, contamination=params['contamination'], random_state=params['random_state'], n_jobs=-1)
+        model = IsolationForest(n_estimators=params['n_estimators'], max_samples=max_samples, contamination=params['contamination'], random_state=params['random_state'], n_jobs=1)
         model.fit(matrix)
         anomaly = -model.score_samples(matrix)
         lo, hi = float(anomaly.min()), float(anomaly.max())
