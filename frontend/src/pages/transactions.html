@@ -30,8 +30,12 @@
 </aside>
 <main class="results">
   <div class="heading"><h2>Транзакции и риски</h2>
-    <a id="export" hidden download="result.csv">result.csv <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg></a></div>
-  <p class="legend">Подозрительная операция — риск от 70 из 100</p>
+    <a id="export" hidden download="results.csv">results.csv <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg></a></div>
+  <p class="legend riskLegend">
+    <span title="Низкий риск"><i role="img" aria-label="Низкий риск" data-risk="low"></i>0–39</span>
+    <span title="Средний риск"><i role="img" aria-label="Средний риск" data-risk="medium"></i>40–69</span>
+    <span title="Высокий риск"><i role="img" aria-label="Высокий риск" data-risk="high"></i>70–100</span>
+  </p>
   <div class="grid-scroll">
     <table aria-label="Транзакции">
       <thead><tr>
@@ -46,12 +50,12 @@
 </main>
 <script defer src="transactions.js"></script>
 <aside id="right" aria-label="Правая панель">
-  <section class="tips"><h2>Транзакции и риски</h2><p>Нажмите на строку операции, чтобы увидеть оценку риска, её составляющие и связи участников. Нажмите «result.csv», чтобы скачать оценки.</p></section><section id="details" hidden tabindex="-1">
+  <section class="tips"><h2>Транзакции и риски</h2><p>Нажмите на строку операции, чтобы увидеть оценку риска, её составляющие и связи участников. Нажмите «results.csv», чтобы скачать оценки.</p></section><section id="details" hidden tabindex="-1">
     <h2>Транзакция: <span></span></h2>
     <dl class="scoreCard"><dt>Риск-скор</dt><dd class="scoreValue"></dd><dt>Уровень</dt><dd></dd></dl>
     <details class="breakdown"><summary>Расчёт риска</summary><dl><dt>Правила · 65%</dt><dd></dd><dt>Isolation Forest · 35%</dt><dd></dd></dl></details>
-    <h3>Факторы по правилам</h3>
-    <ul></ul>
+    <h3>Причины</h3>
+    <div class="reasons"></div>
     <dl>
       <dt>Отправитель</dt><dd></dd>
       <dt>Получатель</dt><dd></dd>
@@ -60,6 +64,7 @@
     </dl>
     <a>Посмотреть связи</a>
     <a class="related">Связанные транзакции</a>
+    <small class="disclaimer">Риск-скор — основание для дополнительной проверки, а не доказательство мошенничества. Решение принимает аналитик.</small>
   </section>
 </aside>
 <script src="lenis.min.js"></script>

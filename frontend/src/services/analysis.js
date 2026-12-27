@@ -15,6 +15,7 @@ async function scoreBatch(batch) {
     for (const id of [row[2], row[3]]) maxima[id] = Math.max(maxima[id] ?? 0, score)
   }
   if (!Number.isInteger(analysis[batch.records[0][0]].ml)) throw Error('Перезапустите сервер Secusafe для расчёта ML.')
+  batch.reasonVersion = 2
   batch.method = 'hybrid'
   batch.analysis = analysis
   batch.accountRisks = maxima

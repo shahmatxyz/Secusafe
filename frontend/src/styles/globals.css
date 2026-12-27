@@ -108,7 +108,7 @@ a:focus-visible {outline:2px solid currentColor; outline-offset:2px}
 #drop:is(:hover,.over) svg {transform:translateY(-4px)}
 #filename {font:700 clamp(18px,3cqw,24px) Manrope,system-ui; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
 #choose,#summary a {display:inline-block; background:#ededf0; color:var(--canvas); padding:11px 19px; border-radius:9px; font-weight:500}
-#summary a:hover,#drop:hover #choose {background:white}
+#summary a:not(#export):hover,#drop:hover #choose {background:white}
 #notice:not(:empty) {margin-top:16px}
 #summary {text-align:center}
 #summary dl {display:grid; grid-template-columns:repeat(3,1fr); margin:24px 0; border:1px solid var(--line); border-radius:12px; background:var(--panel)}
@@ -134,6 +134,8 @@ h2 {font:700 21px Manrope,system-ui; margin:0}
 #guide span {display:block; color:#ededf0}
 .results {padding:clamp(14px,2vw,32px); overflow:auto; display:flex; flex-direction:column}
 .legend {margin:10px 0 22px}
+.riskLegend {display:flex; flex-wrap:wrap; gap:6px 18px}
+.riskLegend span {display:inline-flex; align-items:center; gap:7px}
 .grid-scroll {overflow:auto; border:1px solid var(--line); border-radius:12px; min-height:140px}
 table {width:100%; border-spacing:0; text-align:left; font-size:13px; font-variant-numeric:tabular-nums}
 th,td {padding:14px 12px; border-bottom:1px solid var(--line); white-space:nowrap}
@@ -182,15 +184,20 @@ tr.selected td:first-child {box-shadow:inset 3px 0 #bcbcc4}
   position:sticky; right:40px; text-align:right; border-left:1px solid var(--line); padding-right:6px;
 }
 .results th:nth-child(9) {z-index:2}
-.results td i {display:inline-block; vertical-align:middle; width:13px; height:13px; border-radius:3px; background:var(--muted)}
-.results i.alert {background:#ff826f}
-.results i.normal {background:#68c6a4}
+.results td i,.riskLegend i {display:inline-block; vertical-align:middle; width:13px; height:13px; border-radius:3px; background:var(--muted)}
+.results i[data-risk] {background:var(--risk-color,var(--muted))}
+[data-risk="medium"] {--risk-color:#f3c45f}
+[data-risk="high"] {--risk-color:#ff826f}
+[data-risk="low"] {--risk-color:#68c6a4}
+#details .scoreValue[data-risk],#accountInfo dd[data-risk],.accounts td[data-risk] {color:var(--risk-color,inherit)}
+
 .incoming {color:#86daba}
 .outgoing {color:#ffb49d}
 .results:not(.accounts) :is(td,th) {padding-inline:9px}
 .heading {display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px}
 #export:not([hidden]),#settings {display:flex; align-items:center; gap:8px; width:auto; height:auto; padding:9px 12px; font:500 13px Inter,system-ui; background:var(--hover); color:#eee; border-radius:8px}
-#export:hover,#settings:hover {background:var(--pressed)}
+#export:is(:hover,:focus-visible) {background:var(--strong); color:white}
+#settings:hover {background:var(--pressed)}
 #export svg {width:17px; stroke-linejoin:round; stroke-linecap:round}
 #details a+a {margin-top:8px; background:var(--line); color:#eee}
 #details a+a:hover {background:var(--pressed)}
@@ -248,7 +255,7 @@ tr.selected td:first-child {box-shadow:inset 3px 0 #bcbcc4}
   grid-area:1/2/3/3; font:700 36px/1.2 Inter,system-ui;
   font-variant-numeric:tabular-nums; color:#86daba;
 }
-#details .scoreValue.high {color:#ff9684}
+
 .breakdown summary {cursor:pointer; color:#bebec7; padding:8px 0}
 .breakdown summary:hover {color:white}
 #details .breakdown dl {margin:6px 0 18px; padding-top:10px}
@@ -259,3 +266,37 @@ tr.selected td:first-child {box-shadow:inset 3px 0 #bcbcc4}
 .summaryActions {display:flex; justify-content:center; gap:10px; flex-wrap:wrap}
 .summaryActions #export[hidden] {display:none}
 .summaryActions #export:not([hidden]) {padding-inline:16px; min-height:39px; font-size:14px}
+
+#guide, #details:not([hidden]) {display:flex; flex-direction:column}
+#guide > *, #details > * {flex-shrink:0}
+.disclaimer {display:block; margin-top:auto; padding-top:20px; color:#acacb6; font-size:12px; line-height:1.5}
+.tips:has(> .disclaimer) {height:100dvh}
+.tips:has(> .disclaimer), #right > #accountInfo:not([hidden]), #options {
+  display:flex; flex-direction:column;
+}
+:is(.tips,#accountInfo,#options) > * {flex-shrink:0}
+
+#chainBox {background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:12px 16px; margin-bottom:14px; font-size:13px; overflow-wrap:anywhere}
+.chainHead,#chainBody:not([hidden]) {display:flex; align-items:center; gap:10px; flex-wrap:wrap}
+#chainBody {justify-content:space-between; margin-top:6px; line-height:1.65}
+#chainBox button {width:auto; height:auto; font:inherit; color:#eee; background:var(--line); padding:9px 14px}
+#chainBox #nextPath {padding:4px 9px; font-size:12px}
+#chainBox button:hover {background:var(--strong)}
+#pathIds {color:#bcbcc4}
+#pathIds a {color:#91e4cf; text-decoration:underline; text-underline-offset:3px}
+
+.reasons {margin:0 0 16px; font:13px/1.5 Inter,system-ui; overflow-wrap:anywhere}
+.reasons details {border-bottom:1px solid var(--line); padding:10px 0}
+.reasons summary {cursor:pointer; color:#e4e4eb}
+.reasons summary::marker {color:#a8abb5}
+.reasons p {margin:8px 0; color:#bcbcc4}
+#accountInfo .reasons a {display:block; color:#90dfc7; background:none; text-align:left; padding:4px 0}
+#accountInfo .reasons a:hover {text-decoration:underline}
+
+.sortBar {display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin:10px 0 18px}
+.accounts .sortBar {margin-top:0}
+.sortBar .legend,.sortBar h2 {margin:0}
+.sortControls {display:flex; align-items:center; gap:6px; margin-left:auto}
+.sortControls select,#sortDirection {height:32px; border:1px solid var(--line); border-radius:7px; background:var(--panel); color:#ededf0; font:500 13px Inter,system-ui; padding:0 10px; cursor:pointer}
+#sortDirection {width:32px; padding:0; font-size:18px}
+.sortControls select:hover,#sortDirection:hover {background:var(--pressed)}

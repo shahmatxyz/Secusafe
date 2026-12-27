@@ -1,32 +1,37 @@
 import pandas as pd
 from . import RiskEngine, REQUIRED_COLUMNS, FEATURE_NAMES
 
-LEVELS = {'low': 'Низкий', 'medium': 'Средний', 'high': 'Высокий', 'critical': 'Критический'}
+LEVELS = {'low': 'Низкий', 'medium': 'Средний', 'high': 'Высокий'}
+TRACE_CONFIG = {'levels': [
+    {'max': 39, 'name': 'low'},
+    {'max': 69, 'name': 'medium'},
+    {'max': 100, 'name': 'high'},
+]}
 LABELS = {
-    'f01_amount_anomaly': 'Размер перевода выделяется по сумме или относительно истории отправителя',
-    'f02_night': 'Операция проведена ночью',
-    'f03_rapid_series': 'Несколько переводов подряд от одного отправителя',
-    'f04_new_account_transit': 'Деньги прошли через недавно открытый счёт',
-    'f05_transit': 'За поступлением быстро последовал перевод сопоставимой суммы',
-    'f06_incoming_diversity': 'Поступления от разных отправителей за короткое время',
-    'f07_threshold_structuring': 'Сумма близка к порогу, который проверяет модель',
-    'f08_fixed_second_channel': 'Время операций повторяется до секунды в одном канале',
-    'f09_equal_incoming_amount': 'Одинаковые суммы от разных отправителей',
-    'f10_fan_out': 'Быстрые переводы нескольким получателям',
-    'f11_homogeneous_channel': 'Один канал используется во всей серии',
-    'f12_chain': 'Операция входит в цепочку переводов',
-    'f13_gradual_decrease': 'Суммы в цепочке постепенно уменьшаются',
-    'f14_cycle': 'Цепочка переводов возвращается к исходному счёту',
-    'f15_split': 'Поступление разделено между несколькими получателями',
-    'f16_merge': 'Несколько крупных переводов сходятся на одном счёте',
-    'f17_accumulation': 'В файле видны крупные поступления без сопоставимых расходов',
-    'f18_repeated_pair': 'Повторные переводы между этими счетами',
-    'f19_city_switch': 'За короткое время у отправителя изменился город операции',
-    'f20_network_geography': 'В связанных переводах участвуют разные города',
-    'f21_atm_terminal': 'Крупная операция через банкомат в конце цепочки',
-    'f22_short_sender_history': 'В файле мало операций отправителя при крупном переводе',
-    'f23_sender_concentration': 'Основная часть поступлений от одного отправителя',
-    'f24_timestamp_coincidence': 'Время связанных операций совпадает',
+    'f01_amount_anomaly': 'Необычная сумма',
+    'f02_night': 'Ночной перевод',
+    'f03_rapid_series': 'Быстрые отправки',
+    'f04_new_account_transit': 'Новый счёт',
+    'f05_transit': 'Быстрый перевод поступивших денег',
+    'f06_incoming_diversity': 'Много отправителей',
+    'f07_threshold_structuring': 'Сумма чуть ниже порога',
+    'f08_fixed_second_channel': 'Совпадают секунда и канал',
+    'f09_equal_incoming_amount': 'Одинаковые поступления',
+    'f10_fan_out': 'Много получателей',
+    'f11_homogeneous_channel': 'Один канал в серии',
+    'f12_chain': 'Цепочка переводов',
+    'f13_gradual_decrease': 'Суммы уменьшаются',
+    'f14_cycle': 'Возврат на исходный счёт',
+    'f15_split': 'Разделение суммы',
+    'f16_merge': 'Крупные поступления на один счёт',
+    'f17_accumulation': 'Накопление средств',
+    'f18_repeated_pair': 'Повторные переводы',
+    'f19_city_switch': 'Быстрая смена города',
+    'f20_network_geography': 'Разные города',
+    'f21_atm_terminal': 'Операция через банкомат',
+    'f22_short_sender_history': 'Мало данных об отправителе',
+    'f23_sender_concentration': 'Один основной отправитель',
+    'f24_timestamp_coincidence': 'Одновременные операции',
 }
 
 
@@ -37,15 +42,18 @@ def analyze(records):
     ):
         raise ValueError('Ожидаются восемь полей в каждой строке.')
     frame = pd.DataFrame(records, columns=REQUIRED_COLUMNS)
-    result = RiskEngine().score(frame, method='hybrid', explain=True)
+    result = RiskEngine(TRACE_CONFIG).score(frame, method='hybrid', explain=True)
+    facts = result.attrs['facts']
     analysis = {}
-    for entry in result.to_dict('records'):
-        strongest = sorted(FEATURE_NAMES, key=entry.get, reverse=True)[:3]
+    for i, entry in enumerate(result.to_dict('records')):
+        strongest = sorted(FEATURE_NAMES, key=entry.get, reverse=True)
         analysis[entry['transaction_id']] = {
             'score': entry['risk_score'],
             'rules': entry['rule_score'],
             'ml': entry['ml_score'],
             'level': LEVELS[entry['risk_level']],
-            'reasons': [LABELS[k] for k in strongest if entry[k] > 0],
+            'raw': entry['raw_rule_score'],
+            'reasons': [{'label': LABELS[k], 'code': k[:3], 'points': entry[k], 'facts': [v.item() if hasattr(v, 'item') else v for v in facts[i][k[:3]]]}
+                        for k in strongest if entry[k] > 0],
         }
     return analysis

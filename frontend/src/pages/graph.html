@@ -31,6 +31,12 @@
 <main class="results">
   <div class="heading"><h2>Граф связей</h2><button id="resetGraph" hidden>Весь граф</button><button id="settings">Вид графа</button></div>
   <p class="legend" id="caption">Построение графа…</p>
+  <section id="chainBox" hidden>
+    <div class="chainHead"><strong id="chainTitle"></strong><button id="nextPath" aria-label="Следующая цепочка"></button></div>
+    <div id="chainBody"><div><div id="route"></div><div id="pathIds"></div></div>
+      <button id="highlight"></button>
+    </div>
+  </section>
   <div id="plot"></div>
 </main>
 <aside id="right" aria-label="Правая панель">
@@ -44,11 +50,14 @@
         <dt>Макс. риск операции</dt><dd></dd>
         <dt>С риском от 70</dt><dd></dd>
       </dl>
-      <a>Все операции счёта</a>
+      <h3>Причины</h3>
+      <div class="reasons"></div>
+      <a class="allOperations">Все операции счёта</a>
     </section>
     <h2>Вид графа</h2><p>Нажмите на счёт, чтобы увидеть его связи, или на стрелку, чтобы выделить операцию. Кнопка «Весь граф» вернёт все счета.</p>
     <label>Расположение счетов<select id="mode"><option value="spring">Сетевая схема</option><option value="circle">По кругу</option></select></label>
     <label><input id="flagged" type="checkbox"> Только риск от 70</label>
+    <small class="disclaimer">Риск-скор — основание для дополнительной проверки, а не доказательство мошенничества. Решение принимает аналитик.</small>
   </section>
 </aside>
 <script src="lenis.min.js"></script>
