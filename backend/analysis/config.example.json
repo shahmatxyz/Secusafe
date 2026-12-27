@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "thresholds": {
+    "amount_mid": 40000,
+    "amount_large": 100000,
+    "night_start_hour": 0,
+    "night_end_hour": 4,
+    "rapid_window_minutes": 75,
+    "incoming_window_hours": 48,
+    "transit_window_minutes": 360,
+    "chain_min_edges": 3,
+    "chain_max_edges": 6,
+    "cycle_max_edges": 6
+  },
+  "feature_multipliers": {
+    "f24_timestamp_coincidence": 1.0
+  },
+  "scoring": {
+    "baseline_enabled": true,
+    "saturation_start": 70,
+    "saturation_scale": 42,
+    "max_raw_for_100": 220
+  },
+  "levels": [
+    {"max": 29, "name": "low"},
+    {"max": 59, "name": "medium"},
+    {"max": 79, "name": "high"},
+    {"max": 100, "name": "critical"}
+  ],
+  "ml": {
+    "n_estimators": 1000,
+    "max_samples": 128,
+    "random_state": 42,
+    "contamination": "auto",
+    "hybrid_rule_weight": 0.65
+  }
+}
