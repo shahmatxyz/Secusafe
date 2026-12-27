@@ -138,12 +138,18 @@ class RulesTests(unittest.TestCase):
         self.assertGreater(output.loc['old', 'f19_city_switch'], 0)
         self.assertGreater(output.loc['4', 'f19_city_switch'], 0)
 
-    def test_short_history_large_amount_and_feature_caps(self):
+    def test_short_history_large_amount_is_bounded_and_not_claimed_as_unusual(self):
+        # A single huge transfer with almost no sender history must not be turned
+        # into a high rule score by its absolute size alone. The old expectation
+        # (f01 > 100 and risk >= 90) was deliberately revised: size alone is now
+        # bounded, and the explanation must admit that history is insufficient.
         data = frame([row('large', 'A', 'B', 4200000), row('small', 'X', 'Y', 1000, 60)])
         output = indexed(self.engine.score(data, explain=True))
-        self.assertGreater(output.loc['large', 'f01_amount_anomaly'], 100)
+        self.assertEqual(output.loc['large', 'f01_amount_anomaly'], 15.0)
+        self.assertEqual(output.attrs['facts'][0]['f01'][2], False)
+        self.assertIsNone(output.attrs['facts'][0]['f01'][0])
         self.assertGreater(output.loc['large', 'f22_short_sender_history'], 0)
-        self.assertGreaterEqual(output.loc['large', 'risk_score'], 90)
+        self.assertLess(output.loc['large', 'risk_score'], 70)
         self.assertEqual(output.loc['small', 'f22_short_sender_history'], 0)
         self.assertEqual(output.loc['small', 'risk_level'], 'low')
 

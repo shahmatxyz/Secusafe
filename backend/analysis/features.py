@@ -34,14 +34,18 @@ def window_groups(indices: list[int], times: list[pd.Timestamp], minutes: float,
     return groups
 
 
-def maximal_groups(groups):
+def maximal_groups(groups, times=None):
     unique = sorted({tuple(group) for group in groups}, key=lambda g: (-len(g), g))
     result = []
     for group in unique:
         members = set(group)
         if not any(members.issubset(existing) for existing in result):
             result.append(members)
-    return [sorted(group) for group in result]
+    # Keep the chronological order of each window. Sorting by row index would
+    # make spans and scores depend on the input row order.
+    if times is None:
+        return [sorted(group) for group in result]
+    return [sorted(group, key=lambda i: (times[i], i)) for group in result]
 
 
 class FeatureExtractor:
@@ -123,28 +127,28 @@ class FeatureExtractor:
                 return None
             return ages[nearest] + (at - times[nearest]).days
 
-        # 1. Absolute and sender-relative amount anomaly.
+        # 1. Absolute size and deviation from the sender's available history.
+        # The absolute part alone is bounded, so a large but regular transfer
+        # cannot reach a high rule score by its size. The comparison with the
+        # sender's other operations in the file is reported only when there is
+        # enough history; otherwise the explanation says so instead of claiming
+        # that the amount is above the usual level.
         for i, amount in enumerate(amounts):
             absolute = 0.0
             if amount >= cfg['amount_mid']:
                 if amount < cfg['amount_large']:
                     absolute = 10 * (amount - cfg['amount_mid']) / max(1, cfg['amount_large'] - cfg['amount_mid'])
                 else:
-                    absolute = min(95.0, 12 + 15 * math.log2(amount / cfg['amount_large']))
-                    if amount >= 1_000_000:
-                        absolute += min(25.0, 8 + 8 * math.log2(amount / 1_000_000))
+                    absolute = min(cfg['amount_absolute_cap'], 10 + cfg['amount_absolute_growth'] * math.log2(amount / cfg['amount_large']))
             other = [amounts[j] for j in outgoing[senders[i]] if j != i]
+            enough = len(other) >= cfg['amount_history_min_ops']
             relative = 0.0
-            if len(other) >= 3:
-                ratio = ratios[i]
-                if ratio > 2:
-                    strength = min(1.0, math.log2(ratio / 2) / math.log2(100))
-                    confidence = min(1.0, (len(other) - 1) / 5)
-                    relative = (3.5 + 36.5 * strength) * confidence
-            elif other and ratios[i] > 3 and amount >= 50000:
-                relative = min(14.0, 3 + 2.5 * math.log2(ratios[i] / 3)) * (0.62 if len(other) == 1 else 0.78)
+            if enough and ratios[i] > 2:
+                strength = min(1.0, math.log2(ratios[i] / 2) / math.log2(100))
+                confidence = min(1.0, (len(other) - 1) / 5)
+                relative = min(cfg['amount_relative_cap'], cfg['amount_relative_base'] + cfg['amount_relative_span'] * strength) * confidence
             f['f01_amount_anomaly'][i] = absolute + relative
-            facts[i]['f01'] = (ratios[i] if relative else None, cfg['amount_mid'])
+            facts[i]['f01'] = (round(ratios[i], 4) if other else None, len(other), enough, cfg['amount_mid'], round(absolute, 4), round(relative, 4))
 
         # 2. Night operation; isolated low amounts remain low risk.
         for i in range(n):
@@ -186,7 +190,7 @@ class FeatureExtractor:
 
         # 3, 10, 11. Rapid outgoing activity, distinct fan, and homogeneous channel only in anomalous groups.
         for account, indices in outgoing.items():
-            groups = maximal_groups([g for g in window_groups(indices, times, cfg['rapid_window_minutes'], cfg['rapid_min_count'])])
+            groups = maximal_groups([g for g in window_groups(indices, times, cfg['rapid_window_minutes'], cfg['rapid_min_count'])], times)
             for group in groups:
                 if len(group) < cfg['rapid_min_count']:
                     continue
@@ -219,7 +223,7 @@ class FeatureExtractor:
 
         # 6. Incoming diversity; ordinary monthly hubs are dampened.
         for account, indices in incoming.items():
-            groups = maximal_groups([g for g in window_groups(indices, times, cfg['incoming_window_hours'] * 60, 3)])
+            groups = maximal_groups([g for g in window_groups(indices, times, cfg['incoming_window_hours'] * 60, 3)], times)
             for group in groups:
                 distinct = len({senders[i] for i in group})
                 if distinct < 3:
@@ -289,7 +293,7 @@ class FeatureExtractor:
                 if threshold is not None:
                     by_threshold[threshold].append(i)
             for threshold, candidates in by_threshold.items():
-                for group in maximal_groups([g for g in window_groups(candidates, times, cfg['threshold_repeat_window_hours'] * 60, cfg['threshold_repeat_min_count'])]):
+                for group in maximal_groups([g for g in window_groups(candidates, times, cfg['threshold_repeat_window_hours'] * 60, cfg['threshold_repeat_min_count'])], times):
                     values = [amounts[i] for i in group]
                     if max(values) - min(values) > threshold * 0.035:
                         continue
@@ -509,7 +513,7 @@ class FeatureExtractor:
         # 16. Multiple distinct high-value branches converge.
         merge_events = []
         for account, indices in incoming.items():
-            for group in maximal_groups([g for g in window_groups(indices, times, cfg['merge_window_minutes'], cfg['merge_min_senders'])]):
+            for group in maximal_groups([g for g in window_groups(indices, times, cfg['merge_window_minutes'], cfg['merge_min_senders'])], times):
                 large = [i for i in group if amounts[i] >= cfg['merge_min_each']]
                 distinct = len({senders[i] for i in large})
                 total = sum(amounts[i] for i in large)

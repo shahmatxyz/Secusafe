@@ -35,6 +35,16 @@ LABELS = {
 }
 
 
+def amount_label(facts):
+    """Choose an honest wording for the amount feature from its supporting facts."""
+    ratio, count, enough, threshold, absolute, relative = (list(facts) + [None, 0, False, 0, 0, 0])[:6]
+    if enough and relative > 0:
+        return 'Сумма существенно выше доступной истории отправителя'
+    if not enough:
+        return 'Крупная сумма; мало данных для сравнения с историей'
+    return 'Крупная сумма'
+
+
 def analyze(records):
     if not isinstance(records, list) or not all(
         isinstance(row, list) and len(row) == len(REQUIRED_COLUMNS)
@@ -47,13 +57,19 @@ def analyze(records):
     analysis = {}
     for i, entry in enumerate(result.to_dict('records')):
         strongest = sorted(FEATURE_NAMES, key=entry.get, reverse=True)
+        reasons = []
+        for k in strongest:
+            if entry[k] <= 0:
+                continue
+            label = amount_label(facts[i][k[:3]]) if k == 'f01_amount_anomaly' else LABELS[k]
+            reasons.append({'label': label, 'code': k[:3], 'points': entry[k],
+                            'facts': [v.item() if hasattr(v, 'item') else v for v in facts[i][k[:3]]]})
         analysis[entry['transaction_id']] = {
             'score': entry['risk_score'],
             'rules': entry['rule_score'],
             'ml': entry['ml_score'],
             'level': LEVELS[entry['risk_level']],
             'raw': entry['raw_rule_score'],
-            'reasons': [{'label': LABELS[k], 'code': k[:3], 'points': entry[k], 'facts': [v.item() if hasattr(v, 'item') else v for v in facts[i][k[:3]]]}
-                        for k in strongest if entry[k] > 0],
+            'reasons': reasons,
         }
     return analysis

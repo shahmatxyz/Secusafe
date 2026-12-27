@@ -19,7 +19,7 @@ FEATURE_NAMES = [
     'f22_short_sender_history', 'f23_sender_concentration', 'f24_timestamp_coincidence',
 ]
 FEATURE_CAPS = {
-    'f01_amount_anomaly': 160, 'f02_night': 10, 'f03_rapid_series': 40,
+    'f01_amount_anomaly': 75, 'f02_night': 10, 'f03_rapid_series': 40,
     'f04_new_account_transit': 18, 'f05_transit': 50, 'f06_incoming_diversity': 26,
     'f07_threshold_structuring': 55, 'f08_fixed_second_channel': 42,
     'f09_equal_incoming_amount': 52, 'f10_fan_out': 34, 'f11_homogeneous_channel': 10,
@@ -34,6 +34,12 @@ DEFAULT_CONFIG = {
     'thresholds': {
         'amount_mid': 40000,
         'amount_large': 100000,
+        'amount_history_min_ops': 3,
+        'amount_absolute_cap': 15.0,
+        'amount_absolute_growth': 5.0,
+        'amount_relative_base': 10.0,
+        'amount_relative_span': 50.0,
+        'amount_relative_cap': 60.0,
         'night_start_hour': 0,
         'night_end_hour': 4,
         'rapid_window_minutes': 75,
