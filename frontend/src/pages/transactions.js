@@ -9,21 +9,12 @@ if (template && filterAccount) document.querySelector('main').replaceWith(templa
 const details = document.querySelector('#details')
 
 function showDetails(row, record, analysis = {}, restoring = false) {
-  const [id,time,from,to,amount,,,,score] = record
+  const id = record[0]
   document.querySelector('tr.selected')?.classList.remove('selected')
   row.classList.add('selected')
-  details.querySelector('span').textContent = id
-  const level = riskLabels[riskBand(score)]
-  const values = [score ?? '—',level,analysis.rules,analysis.ml,from,to,amount + ' ₸',time]
-  details.querySelectorAll('dd').forEach((cell,i)=>cell.textContent = values[i])
-  const scoreCell = details.querySelector('.scoreValue')
-  scoreCell.dataset.risk = riskBand(score)
-  countUp(scoreCell,values[0],650)
-  details.querySelector('.breakdown').open = false
-  renderReasons(details.querySelector('.reasons'),record,analysis)
+  selectStep(id)
+  fillTransactionCard(details,record,analysis)
   details.querySelector('a').href = 'graph.html?transaction=' + encodeURIComponent(id)
-  details.querySelector('.related').href = 'transactions.html?related=' + encodeURIComponent(id)
-  details.hidden = false
   if (restoring) return
   if (narrow.matches) setPanel(0,false)
   setPanel(1,true)
@@ -44,7 +35,11 @@ function transactionRow(record, batch, primary) {
       mark.textContent = id
       mark.className = id === primary[2] ? 'sourceMatch' : 'destinationMatch'
       mark.title = id === primary[2] ? 'Отправитель основной операции' : 'Получатель основной операции'
-      row.cells[col].replaceChildren(mark)
+      const link = document.createElement('a')
+      link.href = 'accounts.html?account=' + encodeURIComponent(id)
+      link.setAttribute('aria-label','Открыть операции счёта ' + id)
+      link.append(mark)
+      row.cells[col].replaceChildren(link)
     }
   }
   const score = record[8]
@@ -64,9 +59,11 @@ function transactionRow(record, batch, primary) {
   }
   row.tabIndex = 0
   row.setAttribute('aria-controls','right')
-  row.onclick = () => showDetails(row,record,batch.analysis?.[record[0]])
+  row.onclick = e => {
+    if (!e.target.closest('a')) showDetails(row,record,batch.analysis?.[record[0]])
+  }
   row.onkeydown = e => {
-    if (e.key === 'Enter' || e.key === ' ') {
+    if (e.target === row && (e.key === 'Enter' || e.key === ' ')) {
       e.preventDefault()
       row.click()
     }
@@ -79,6 +76,7 @@ function showAccountRow(row, records, restoring = false) {
   const card = document.querySelector('#accountInfo')
   document.querySelector('tr.selected')?.classList.remove('selected')
   row.classList.add('selected')
+  selectStep(id,true)
   fillAccountCard(card,id,records.filter(r=>r[2]===id || r[3]===id),currentBatch)
   card.querySelector('.accountGraph').href = 'graph.html?account=' + encodeURIComponent(id)
   card.hidden = false
@@ -106,7 +104,7 @@ function accountRow(id, score, records) {
   row.dataset.id = id
   row.tabIndex = 0
   row.setAttribute('aria-controls','accountInfo')
-  if (id === previousView.row) row.classList.add('selected')
+  if (id === (chainParams.get("selected") || previousView.row)) row.classList.add('selected')
   row.onclick = e => { if (!e.target.closest('a')) showAccountRow(row,records) }
   row.onkeydown = e => {
     if (e.target === row && ['Enter',' '].includes(e.key)) {
@@ -118,21 +116,14 @@ function accountRow(id, score, records) {
 }
 
 window.addEventListener('pageshow', async () => {
-  const batch = JSON.parse(sessionStorage.getItem('secusafe.batch'))
+  let batch
+  try { batch = await readBatch() }
+  catch {
+    document.querySelector('#empty').textContent = 'Не удалось прочитать данные. Загрузите CSV повторно.'
+    return
+  }
   currentBatch = batch
   const records = batch?.records ?? []
-  if (records.length && batch.reasonVersion !== 2) {
-    const status = document.querySelector('#empty')
-    status.hidden = false
-    status.textContent = 'Пересчитываем риск с Isolation Forest…'
-    try {
-      await scoreBatch(batch)
-      sessionStorage.setItem('secusafe.batch', JSON.stringify(batch))
-    } catch (error) {
-      status.textContent = 'Не удалось обновить оценки. ' + error.message
-      return
-    }
-  }
   const fragment = document.createDocumentFragment()
   if (!template || filterAccount) {
     if (filterAccount) {
@@ -190,7 +181,7 @@ window.addEventListener('pageshow', async () => {
   const viewport = document.querySelector('.grid-scroll')
   const selected = document.querySelector('tr.selected')
   if (selected && template && !filterAccount) {
-    showAccountRow(selected,records,true)
+    showAccountRow(selected,records,!chainParams.has('selected'))
     restorePanelScroll()
   } else if (selected) {
     const record = records.find(r=>r[0]===selected.dataset.id)

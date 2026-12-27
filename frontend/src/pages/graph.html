@@ -23,24 +23,37 @@
 <aside id="left" aria-label="Левая панель">
   <nav aria-label="Разделы">
     <a href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m-5 5 5-5 5 5M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/></svg>Загрузка данных</a>
-    <a href="transactions.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18l-4-4m4 14H3l4 4"/></svg>Транзакции и риски</a>
+    <a href="transactions.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18l-4-4m4 14H3l4 4"/></svg>Транзакции</a>
     <a href="accounts.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-6 10 6H2Zm3 3v6m7-6v6m7-6v6M2 21h20"/></svg>Счета</a>
     <a href="graph.html" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4m-6.8 7 6.8 4"/></svg>Граф связей</a>
   </nav>
 </aside>
 <main class="results">
   <div class="heading"><h2>Граф связей</h2><button id="resetGraph" hidden>Весь граф</button><button id="settings">Вид графа</button></div>
-  <p class="legend" id="caption">Построение графа…</p>
-  <section id="chainBox" hidden>
-    <div class="chainHead"><strong id="chainTitle"></strong><button id="nextPath" aria-label="Следующая цепочка"></button></div>
-    <div id="chainBody"><div><div id="route"></div><div id="pathIds"></div></div>
-      <button id="highlight"></button>
-    </div>
-  </section>
+  <div class="legend riskLegend"><span id="caption">Построение графа…</span>
+    <span title="Низкий риск"><i role="img" aria-label="Низкий риск" data-risk="low"></i>0–39</span>
+    <span title="Средний риск"><i role="img" aria-label="Средний риск" data-risk="medium"></i>40–69</span>
+    <span title="Высокий риск"><i role="img" aria-label="Высокий риск" data-risk="high"></i>70–100</span>
+  </div>
   <div id="plot"></div>
 </main>
 <aside id="right" aria-label="Правая панель">
   <section id="options">
+    <section id="details" hidden tabindex="-1">
+    <h2>Транзакция: <span></span></h2>
+    <dl class="scoreCard"><dt>Риск-скор</dt><dd class="scoreValue"></dd><dt>Уровень</dt><dd></dd></dl>
+    <details class="breakdown"><summary>Расчёт риска</summary><dl><dt>Правила · 90%</dt><dd></dd><dt>Isolation Forest · 10%</dt><dd></dd></dl></details>
+    <h3>Причины</h3>
+    <div class="reasons"></div>
+    <dl>
+      <dt>Отправитель</dt><dd></dd>
+      <dt>Получатель</dt><dd></dd>
+      <dt>Сумма</dt><dd></dd>
+      <dt>Время</dt><dd></dd>
+    </dl>
+    <a>Открыть в таблице</a>
+    <a class="related">Связанные транзакции</a>
+  </section>
     <section id="accountInfo" hidden>
       <h2></h2>
       <dl>
@@ -54,6 +67,12 @@
       <div class="reasons"></div>
       <a class="allOperations">Все операции счёта</a>
     </section>
+  <section id="chainBox" hidden>
+    <div class="chainHead"><strong id="chainTitle"></strong><button id="nextPath" aria-label="Следующая цепочка"></button></div>
+    <div id="chainBody"><div><div id="route"></div><div id="pathIds"></div></div>
+      <button id="highlight"></button>
+    </div>
+  </section>
     <h2>Вид графа</h2><p>Нажмите на счёт, чтобы увидеть его связи, или на стрелку, чтобы выделить операцию. Кнопка «Весь граф» вернёт все счета.</p>
     <label>Расположение счетов<select id="mode"><option value="spring">Сетевая схема</option><option value="circle">По кругу</option></select></label>
     <label><input id="flagged" type="checkbox"> Только риск от 70</label>

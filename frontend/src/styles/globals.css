@@ -300,3 +300,25 @@ tr.selected td:first-child {box-shadow:inset 3px 0 #bcbcc4}
 .sortControls select,#sortDirection {height:32px; border:1px solid var(--line); border-radius:7px; background:var(--panel); color:#ededf0; font:500 13px Inter,system-ui; padding:0 10px; cursor:pointer}
 #sortDirection {width:32px; padding:0; font-size:18px}
 .sortControls select:hover,#sortDirection:hover {background:var(--pressed)}
+.results a:is(:hover,:focus-visible) mark {text-decoration:underline; text-underline-offset:2px; filter:brightness(1.18)}
+
+header > button,header h1 {flex:none}
+#trail {
+  position:absolute; left:156px; right:58px; display:flex; align-items:center;
+  overflow-x:auto; overflow-y:hidden; scrollbar-width:thin; scrollbar-color:var(--detail) transparent; white-space:nowrap; pointer-events:auto;
+  font-size:13px; color:#bcbcc4;
+}
+body:has(#left[aria-hidden=false]) #trail {left:calc(var(--left) + 20px)}
+body:has(#right[aria-hidden=false]) #trail {right:calc(var(--right) + 16px)}
+#trail::-webkit-scrollbar {height:5px}
+#trail::-webkit-scrollbar-thumb {background:var(--detail); border-radius:5px}
+#trail a {flex:none; padding:7px 5px; border-radius:5px}
+#trail a+a::before {content:'›'; color:#85858f; margin-right:10px}
+#trail a[aria-current] {color:#ededf0}
+#trail a:hover {color:white; background:var(--hover)}
+#options #chainBox {background:var(--canvas); padding:12px}
+#options #chainBody > div {min-width:0}
+@media(max-width:760px) {
+  body:has(#left[aria-hidden=false]) #trail,#trail {left:158px; font-size:12px}
+}
+#options #details {height:auto; margin:0 0 18px; padding:0 0 18px; border-bottom:1px solid var(--line); overflow:visible}

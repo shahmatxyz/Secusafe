@@ -15,7 +15,7 @@ class RiskIntegration(unittest.TestCase):
         self.assertEqual(set(results), {row[0] for row in self.rows})
         for item in results.values():
             self.assertIn(item['score'], range(101))
-            expected = int(0.65 * item['rules'] + 0.35 * item['ml'] + 0.5)
+            expected = (90 * item['rules'] + 10 * item['ml'] + 50) // 100
             self.assertEqual(item['score'], expected)
             self.assertIn(item['ml'], range(101))
             points = [reason['points'] for reason in item['reasons']]

@@ -2,8 +2,7 @@ const plot = document.querySelector('#plot')
 const caption = document.querySelector('#caption')
 const mode = document.querySelector('#mode')
 const flagged = document.querySelector('#flagged')
-const batchData = JSON.parse(sessionStorage.getItem('secusafe.batch'))
-const records = batchData?.records || []
+let batchData, records = [], chains = []
 const resetGraph = document.querySelector('#resetGraph')
 let target, focusIds, nearby
 let restoringGraph = true
@@ -32,7 +31,7 @@ function findChains(rows) {
   return paths.map(path=>path.map(t=>t.row)).sort((a,b)=>b.length-a.length ||
     b.reduce((s,r)=>s+r[8],0)-a.reduce((s,r)=>s+r[8],0))
 }
-const chains = findChains(records)
+
 const chainBox = document.querySelector('#chainBox')
 const highlight = document.querySelector('#highlight')
 let candidates = [], chainIndex = 0, isolated = false
@@ -83,7 +82,18 @@ function setFocus() {
   focusIds = new Set(target ? target.slice(2,4) : account ? [account] : [])
   nearby = records.filter(r=>!focusIds.size || focusIds.has(r[2]) || focusIds.has(r[3]))
   document.querySelector('main h2').textContent = target ? 'Связи операции '+target[0] : account ? 'Связи счёта '+account : 'Граф связей'
+  const card = document.querySelector('#details')
+  card.hidden = !target
   showAccount(target ? null : account)
+  if (target) {
+    fillTransactionCard(card,target,batchData.analysis?.[target[0]])
+    card.querySelector('a').href = 'transactions.html?selected=' + encodeURIComponent(target[0])
+    if (!restoringGraph || previousView.open !== false) {
+      if (narrow.matches) setPanel(0,false)
+      setPanel(1,true)
+    }
+    card.parentElement.scrollTop = 0
+  }
   isolated = false
   chainIndex = 0
   candidates = []
@@ -102,7 +112,9 @@ function focusGraph(key,id) {
   const url = new URL(location.href)
   url.search = ''
   if (key) url.searchParams.set(key,id)
+  const path = history.state?.trail || []
   if (url.href !== location.href) history.pushState(null,'',url)
+  visitGraph(path)
   setFocus()
 }
 resetGraph.onclick = ()=>{flagged.checked=false; focusGraph()}
@@ -110,6 +122,7 @@ window.addEventListener('popstate',setFocus)
 document.querySelector('#settings').onclick = ()=>{
   if (narrow.matches) setPanel(0,false)
   setPanel(1,true)
+  document.querySelector('#mode').scrollIntoView({block:'center'})
 }
 let revision = 0
 
@@ -194,7 +207,7 @@ async function draw() {
     hovertext:ids.map((id,i)=>escape(id)+'<br>Операций: '+counts[i]+'<br>Макс. риск: '+risks[i]),hoverinfo:'text',
     marker:{size:counts.map(n=>Math.min(30,10+Math.sqrt(n)*2)),color:risks.map(n=>({high:'#ff826f',medium:'#f3c45f',low:'#68c6a4'})[riskBand(n)]),
       line:{color:'#fff',width:ids.map(id=>focusIds.has(id)?3:0)}}})
-  caption.textContent = 'Счетов: '+ids.length+' · Операций: '+rows.length+' · Жёлтый — 40–69 · Красный — 70–100'
+  caption.textContent = 'Счетов: '+ids.length+' · Операций: '+rows.length
   const axis = {visible:false,range:[-1.18,1.18]}
   const savedAxes = restoringGraph && previousView.x && previousView.y
   restoringGraph = false
@@ -218,11 +231,9 @@ function refresh() {
 new ResizeObserver(()=>{if(plot.data) Plotly.Plots.resize(plot)}).observe(plot)
 mode.onchange=flagged.onchange=refresh
 async function startGraph() {
-  if (records.length && batchData.reasonVersion !== 2) {
-    caption.textContent = 'Обновляем причины риска…'
-    await scoreBatch(batchData)
-    sessionStorage.setItem('secusafe.batch',JSON.stringify(batchData))
-  }
+  batchData = await readBatch()
+  records = batchData?.records || []
+  chains = findChains(records)
   setFocus()
 }
 startGraph().catch(error=>{caption.textContent=error.message})
