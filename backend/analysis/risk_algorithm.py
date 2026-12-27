@@ -388,6 +388,14 @@ class RiskEngine:
             pairs[(senders[i], receivers[i])].append(i)
 
         f = {name: np.zeros(n, dtype=float) for name in FEATURE_NAMES}
+        facts = defaultdict(dict)
+
+        def record(name, index, value, context):
+            # Keep the evidence for the same window that won the score comparison.
+            if value > f[name][index]:
+                facts[index][name[:3]] = context
+                set_max(f[name], index, value)
+
         cfg = self.thresholds
         ratios = self._sender_ratios(frame)
         baseline = 0.4 + 4.1 * (1 - np.exp(-amounts / 16000)) if self.config['scoring']['baseline_enabled'] else np.zeros(n)
@@ -427,11 +435,13 @@ class RiskEngine:
             elif other and ratios[i] > 3 and amount >= 50000:
                 relative = min(14.0, 3 + 2.5 * math.log2(ratios[i] / 3)) * (0.62 if len(other) == 1 else 0.78)
             f['f01_amount_anomaly'][i] = absolute + relative
+            facts[i]['f01'] = (ratios[i] if relative else None, cfg['amount_mid'])
 
         # 2. Night operation; isolated low amounts remain low risk.
         for i in range(n):
             if is_night(hours[i]):
                 f['f02_night'][i] = 8 + 2 * (1 - math.exp(-amounts[i] / 25000))
+                facts[i]['f02'] = (times[i].strftime("%H:%M:%S"),)
 
         # 8. Fixed second + channel across an account (not a global timestamp coincidence).
         fixed_accounts = {}
@@ -448,6 +458,7 @@ class RiskEngine:
                 for i in indices:
                     if (seconds[i], channels[i]) == (second, channel):
                         f['f08_fixed_second_channel'][i] = 42 * clip((count - 5) / 6) * clip((share - 0.55) / 0.45)
+                        facts[i]['f08'] = (account, count, len(indices), channel, second)
 
         # 9. Exact equal incoming amount from many distinct senders.
         for account, indices in incoming.items():
@@ -462,7 +473,7 @@ class RiskEngine:
                     span = (times[equal[-1]] - times[equal[0]]).total_seconds() / 3600
                     strength = min(52.0, 22 + 2.6 * (distinct - 4) + 4 * math.exp(-span / 36) + (4 if distinct >= 10 else 0))
                     for i in equal:
-                        set_max(f['f09_equal_incoming_amount'], i, strength)
+                        record('f09_equal_incoming_amount', i, strength, (distinct, value))
 
         # 3, 10, 11. Rapid outgoing activity, distinct fan, and homogeneous channel only in anomalous groups.
         for account, indices in outgoing.items():
@@ -492,9 +503,10 @@ class RiskEngine:
                         if channel == 'web' and len(group) >= 8:
                             homogeneous += 3
                 for i in group:
-                    set_max(f['f03_rapid_series'], i, series)
-                    set_max(f['f10_fan_out'], i, fan)
-                    set_max(f['f11_homogeneous_channel'], i, homogeneous)
+                    record('f03_rapid_series', i, series, (len(group), span))
+                    record('f10_fan_out', i, fan, (distinct, span))
+                    if homogeneous:
+                        record('f11_homogeneous_channel', i, homogeneous, (channel, count, len(group)))
 
         # 6. Incoming diversity; ordinary monthly hubs are dampened.
         for account, indices in incoming.items():
@@ -519,7 +531,7 @@ class RiskEngine:
                     if len(group) == 3 and span <= 2 and total >= 100000:
                         diversity = min(diversity, 11.0)
                     for i in group:
-                        set_max(f['f06_incoming_diversity'], i, min(26.0, diversity))
+                        record('f06_incoming_diversity', i, min(26.0, diversity), (distinct, span*60))
                 if strong and len(group) >= 5 and not fixed:
                     values = [channels[i] for i in group if pd.notna(channels[i])]
                     if values:
@@ -527,7 +539,7 @@ class RiskEngine:
                         share = count / len(group)
                         if share >= 0.8:
                             for i in group:
-                                set_max(f['f11_homogeneous_channel'], i, 6 * clip((share - 0.7) / 0.3))
+                                record('f11_homogeneous_channel', i, 6 * clip((share - 0.7) / 0.3), (Counter(values).most_common(1)[0][0], count, len(group)))
 
         # 7 and 18. Threshold proximity/structuring and repeated directed pairs.
         def threshold_info(amount):
@@ -541,6 +553,7 @@ class RiskEngine:
             if threshold is not None:
                 strength = clip((cfg['threshold_tolerance'] - distance) / max(0.001, cfg['threshold_tolerance'] - 0.005))
                 f['f07_threshold_structuring'][i] = 1 + 5 * strength
+                facts[i]['f07'] = (threshold, 1)
 
         for (sender, receiver), indices in pairs.items():
             if len(indices) >= 2:
@@ -556,10 +569,10 @@ class RiskEngine:
                     else:
                         repetition = min(4.0, 1.5 + 0.5 * (len(indices) - 3))
                     for i in indices:
-                        set_max(f['f18_repeated_pair'], i, repetition)
+                        record('f18_repeated_pair', i, repetition, (len(indices),))
                 elif span_days <= 1 and cv <= 0.2:
                     for i in indices:
-                        set_max(f['f18_repeated_pair'], i, 2.0)
+                        record('f18_repeated_pair', i, 2.0, (len(indices),))
 
             by_threshold = defaultdict(list)
             for i in indices:
@@ -575,14 +588,14 @@ class RiskEngine:
                     closeness = float(np.mean([(threshold - value) / threshold for value in values]))
                     strength = 41 + 3 * min(3, len(group) - 3) + 3 * math.exp(-span / 8) + 3 * clip((0.035 - closeness) / 0.035)
                     for i in group:
-                        set_max(f['f07_threshold_structuring'], i, strength)
+                        record('f07_threshold_structuring', i, strength, (threshold, len(group)))
                     channel_values = [channels[i] for i in group if pd.notna(channels[i])]
                     if channel_values:
                         _, count = Counter(channel_values).most_common(1)[0]
                         share = count / len(group)
                         if share >= 0.8:
                             for i in group:
-                                set_max(f['f11_homogeneous_channel'], i, 6 * clip((share - 0.7) / 0.3))
+                                record('f11_homogeneous_channel', i, 6 * clip((share - 0.7) / 0.3), (Counter(channel_values).most_common(1)[0][0], count, len(group)))
 
         # 19. Same-account outgoing city switch.
         for account, indices in outgoing.items():
@@ -593,8 +606,8 @@ class RiskEngine:
                         break
                     if pd.notna(cities[i]) and pd.notna(cities[j]) and cities[i] != cities[j]:
                         strength = 10 + 8 * (1 - gap / cfg['city_switch_window_minutes'])
-                        set_max(f['f19_city_switch'], i, strength)
-                        set_max(f['f19_city_switch'], j, strength)
+                        record('f19_city_switch', i, strength, (cities[i], cities[j], gap))
+                        record('f19_city_switch', j, strength, (cities[i], cities[j], gap))
 
         # 23. Incoming concentration on one sender (weak on its own).
         for account, indices in incoming.items():
@@ -608,7 +621,7 @@ class RiskEngine:
             if len(group) >= 3 and share >= 0.60:
                 strength = 2 + 3 * (share - 0.60) / 0.40
                 for i in group:
-                    set_max(f['f23_sender_concentration'], i, strength)
+                    record('f23_sender_concentration', i, strength, (len(group), len(indices)))
 
         # 22. Short sender history with a large outgoing operation.
         for i in range(n):
@@ -616,6 +629,7 @@ class RiskEngine:
             if amounts[i] >= cfg['amount_large'] and count <= cfg['short_history_max_count']:
                 base = 11 if count == 1 else 10 if count == 2 else 7
                 f['f22_short_sender_history'][i] = base * (0.75 + 0.25 * clip((amounts[i] - cfg['amount_large']) / 400000))
+                facts[i]['f22'] = (count,)
 
         # 4, 5, 20. Direct temporal pass-through; age and geography are contextual.
         direct_links = []
@@ -639,17 +653,17 @@ class RiskEngine:
                     if gap <= 3 and ratio >= 0.9:
                         strength += 8
                     direct_links.append((i, j, gap, ratio, strength))
-                    set_max(f['f05_transit'], i, strength)
-                    set_max(f['f05_transit'], j, strength)
+                    record('f05_transit', i, strength, (account, amounts[i], amounts[j], gap))
+                    record('f05_transit', j, strength, (account, amounts[i], amounts[j], gap))
                     if pd.notna(cities[i]) and pd.notna(cities[j]) and cities[i] != cities[j]:
                         geo = 4 + 3 * math.exp(-gap / 120)
-                        set_max(f['f20_network_geography'], i, geo)
-                        set_max(f['f20_network_geography'], j, geo)
+                        record('f20_network_geography', i, geo, (cities[i], cities[j]))
+                        record('f20_network_geography', j, geo, (cities[i], cities[j]))
                     age = age_at(account, times[j])
                     if age is not None and 0 <= age <= cfg['new_account_max_age'] and min(amounts[i], amounts[j]) >= 50000:
                         young = (8 + 6 * math.exp(-gap / 130) + 4 * clip((min(amounts[i], amounts[j]) - 50000) / 250000)) * (0.75 + 0.25 * (cfg['new_account_max_age'] - age) / cfg['new_account_max_age'])
-                        set_max(f['f04_new_account_transit'], i, young)
-                        set_max(f['f04_new_account_transit'], j, young)
+                        record('f04_new_account_transit', i, young, (account, age))
+                        record('f04_new_account_transit', j, young, (account, age))
 
         # 5. Aggregate incoming funds followed by a near-full outgoing transfer.
         for account, out_indices in outgoing.items():
@@ -667,16 +681,16 @@ class RiskEngine:
                     quality = 1 - min(1.0, abs(1 - ratio) / 0.25)
                     span = (times[group[-1]] - times[group[0]]).total_seconds() / 3600
                     outgoing_strength = (14 + 8 * quality) * (0.9 + 0.1 * math.exp(-span / 36))
-                    set_max(f['f05_transit'], j, outgoing_strength)
+                    record('f05_transit', j, outgoing_strength, (account, total, amounts[j], (times[j]-times[group[-1]]).total_seconds()/60))
                     for i in group:
                         incoming_strength = (8 + 3 * quality) * (0.82 + 0.18 * clip(amounts[i] / max(1, total / len(group))))
-                        set_max(f['f05_transit'], i, incoming_strength)
+                        record('f05_transit', i, incoming_strength, (account, total, amounts[j], (times[j]-times[group[-1]]).total_seconds()/60))
                     age = age_at(account, times[j])
                     if age is not None and 0 <= age <= cfg['new_account_max_age']:
                         young = 12 + 3 * math.exp(-span / 36) + 2 * quality
-                        set_max(f['f04_new_account_transit'], j, young)
+                        record('f04_new_account_transit', j, young, (account, age))
                         for i in group:
-                            set_max(f['f04_new_account_transit'], i, 2 + 3 * quality)
+                            record('f04_new_account_transit', i, 2 + 3 * quality, (account, age))
 
         # 12, 13, 14, 20. Temporal multi-hop chains and cycles.
         adjacency = defaultdict(list)
@@ -717,9 +731,9 @@ class RiskEngine:
                 reduction = 1 - amounts[path[-1]] / amounts[path[0]]
                 decrease = 7 + 5 * min(2, len(path) - 2) + 5 * clip((reduction - 0.025) / 0.18) if decreasing and reduction >= 0.05 else 0
                 for i in path:
-                    set_max(f['f12_chain'], i, chain)
-                    set_max(f['f13_gradual_decrease'], i, decrease)
-                    set_max(f['f20_network_geography'], i, geo)
+                    record('f12_chain', i, chain, (len(path), (times[path[-1]]-times[path[0]]).total_seconds()/60))
+                    record('f13_gradual_decrease', i, decrease, (amounts[path[0]], amounts[path[-1]]))
+                    record('f20_network_geography', i, geo, tuple(sorted({cities[k] for k in path if pd.notna(cities[k])})))
 
         cycles = set()
         for start in range(n):
@@ -748,9 +762,9 @@ class RiskEngine:
             strength = 34 + 4 * math.exp(-span / 8) + 4 * clip((retention - 0.75) / 0.25) + 3 * (len(path) - 3)
             distinct_cities = len({cities[i] for i in path if pd.notna(cities[i])})
             for i in path:
-                set_max(f['f14_cycle'], i, strength)
+                record('f14_cycle', i, strength, (len(path), span*60))
                 if distinct_cities >= 2:
-                    set_max(f['f20_network_geography'], i, 3 + 3 * (distinct_cities - 1))
+                    record('f20_network_geography', i, 3 + 3 * (distinct_cities - 1), tuple(sorted({cities[k] for k in path if pd.notna(cities[k])})))
 
         # 15. Split of one large input into multiple recipients.
         split_events = []
@@ -772,15 +786,15 @@ class RiskEngine:
                 span = (times[group[-1]] - times[group[0]]).total_seconds() / 60
                 quality = 1 - min(1.0, abs(1 - ratio) / 0.30)
                 strength = 27 + 6 * min(3, len(group) - 2) + 4 * quality + 3 * math.exp(-span / 45)
-                set_max(f['f15_split'], i, strength)
+                record('f15_split', i, strength, (amounts[i], len(group), sum(amounts[k] for k in group)))
                 for j in group:
-                    set_max(f['f15_split'], j, strength)
+                    record('f15_split', j, strength, (amounts[i], len(group), sum(amounts[k] for k in group)))
                 age = age_at(account, times[i])
                 if age is not None and 0 <= age <= cfg['new_account_max_age']:
                     young = 11 + 3 * math.exp(-cfg['split_window_minutes'] / 120) + 3 * quality
-                    set_max(f['f04_new_account_transit'], i, young)
+                    record('f04_new_account_transit', i, young, (account, age))
                     for j in group:
-                        set_max(f['f04_new_account_transit'], j, young)
+                        record('f04_new_account_transit', j, young, (account, age))
                 split_events.append((i, tuple(group), account))
 
         # 16. Multiple distinct high-value branches converge.
@@ -795,7 +809,7 @@ class RiskEngine:
                 span = (times[large[-1]] - times[large[0]]).total_seconds() / 60
                 strength = 27 + 5 * min(3, distinct - 3) + 5 * math.exp(-span / 45) + 3 * clip((total - 150000) / 650000)
                 for i in large:
-                    set_max(f['f16_merge'], i, strength)
+                    record('f16_merge', i, strength, (distinct, total, span))
                 merge_events.append((account, tuple(large)))
 
         # Split -> near-full branch relays -> merge: contextual bonus within features 15/16.
@@ -816,7 +830,7 @@ class RiskEngine:
                 distinct_cities = len({cities[i] for i in linked if pd.notna(cities[i])})
                 if distinct_cities >= 2:
                     for i in linked:
-                        set_max(f['f20_network_geography'], i, 3 + 3 * (distinct_cities - 1))
+                        record('f20_network_geography', i, 3 + 3 * (distinct_cities - 1), tuple(sorted({cities[k] for k in linked if pd.notna(cities[k])})))
 
         # 17. Material incoming flow to a receiver with low observed outflow.
         for account, indices in incoming.items():
@@ -832,15 +846,17 @@ class RiskEngine:
                     continue
                 strength = (7 + 5 * math.log2(total_in / cfg['accumulation_min_total'])) * (0.55 + 0.45 * clip(share / 0.60))
                 strength += 2 * (1 - min(1, total_out / total_in / cfg['accumulation_max_out_ratio']))
-                set_max(f['f17_accumulation'], i, min(18.0, strength))
+                record('f17_accumulation', i, min(18.0, strength), (total_in, total_out))
 
         # 21. Large ATM at the end of a chain; ATM alone is not proof.
         for i in range(n):
             if pd.notna(channels[i]) and channels[i] == 'atm' and amounts[i] >= cfg['amount_large']:
                 if (f['f12_chain'][i] or f['f14_cycle'][i]) and not adjacency.get(i):
                     f['f21_atm_terminal'][i] = 13 + 3 * clip((amounts[i] - cfg['amount_large']) / 500000)
+                    facts[i]['f21'] = (True,)
                 elif f['f05_transit'][i]:
                     f['f21_atm_terminal'][i] = 6
+                    facts[i]['f21'] = (False,)
 
         # 24. Exact timestamp coincidence is never a standalone risk.
         by_time = defaultdict(list)
@@ -856,12 +872,12 @@ class RiskEngine:
                     shared = {senders[i], receivers[i]} & {senders[j], receivers[j]}
                     strong = any(f[name][k] for name in ['f12_chain', 'f14_cycle', 'f15_split', 'f16_merge'] for k in [i, j])
                     if shared and strong:
-                        set_max(f['f24_timestamp_coincidence'], i, 1.0)
+                        record('f24_timestamp_coincidence', i, 1.0, (frame.transaction_id.iloc[j], times[i].strftime("%H:%M:%S")))
 
         for name in FEATURE_NAMES:
             f[name] = np.clip(f[name], 0, FEATURE_CAPS[name])
         features = pd.DataFrame(f, index=frame.index)
-        details = {'sender_ratio': ratios, 'direct_links': direct_links, 'cycles': cycles, 'split_events': split_events, 'merge_events': merge_events}
+        details = {'facts': facts, 'sender_ratio': ratios, 'direct_links': direct_links, 'cycles': cycles, 'split_events': split_events, 'merge_events': merge_events}
         return features, baseline, details
 
     def rule_scores(self, features: pd.DataFrame, baseline: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
@@ -959,6 +975,8 @@ class RiskEngine:
                 output['isolation_forest_anomaly'] = np.round(anomaly, 8)
             for name in FEATURE_NAMES:
                 output[name] = np.round(features[name] * self.config['feature_multipliers'].get(name, 1.0), 4)
+        if explain:
+            output.attrs['facts'] = dict(details['facts'])
         return output
 
     def level(self, score: int) -> str:
