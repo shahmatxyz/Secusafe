@@ -8,5 +8,6 @@ for (const [name,src] of Object.entries(assets)) {
   const file = path.join(__dirname,src)
   if (src.startsWith('src/') && src.endsWith('.js'))
     execFileSync(process.execPath,['--check',file])
+  fs.mkdirSync(path.dirname(path.join(out,name)),{recursive:true})
   fs.copyFileSync(file,path.join(out,name))
 }

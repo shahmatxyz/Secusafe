@@ -48,7 +48,6 @@
     <p id="empty"><a href="index.html">Загрузить CSV-файл</a></p>
   </div>
 </main>
-<script defer src="transactions.js"></script>
 <aside id="right" aria-label="Правая панель">
   <section class="tips"><h2>Транзакции</h2><p>Нажмите на строку операции, чтобы увидеть оценку риска, её составляющие и связи участников. Нажмите «results.csv», чтобы скачать оценки.</p></section><section id="details" hidden tabindex="-1">
     <h2>Транзакция: <span></span></h2>
@@ -68,7 +67,6 @@
   </section>
 </aside>
 <script src="lenis.min.js"></script>
-<script src="analysis.js"></script>
-<script src="panels.js"></script>
+<script type="module" src="src/pages/transactions.js"></script>
 </body>
 </html>

@@ -177,7 +177,7 @@ risk_score = min(100, max(0, floor(score + 0.5)))
 - `levels`: список `{ "max": N, "name": "..." }`; верхние границы строго возрастают и заканчиваются на 100.
 - `ml`: `n_estimators`, `max_samples`, `random_state`, `contamination`, `hybrid_rule_weight`.
 
-Полные значения по умолчанию находятся в `DEFAULT_CONFIG` в `risk_algorithm.py`. Пример изменения:
+Полные значения по умолчанию находятся в `DEFAULT_CONFIG` в `analysis/config.py`. Пример изменения:
 
 ```json
 {

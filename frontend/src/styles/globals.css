@@ -322,3 +322,5 @@ body:has(#right[aria-hidden=false]) #trail {right:calc(var(--right) + 16px)}
   body:has(#left[aria-hidden=false]) #trail,#trail {left:158px; font-size:12px}
 }
 #options #details {height:auto; margin:0 0 18px; padding:0 0 18px; border-bottom:1px solid var(--line); overflow:visible}
+#demo {width:auto; height:auto; margin-top:-10px; padding:10px 16px; background:var(--line); color:#ededf0; font:inherit}
+#demo:hover {background:var(--strong); color:white}

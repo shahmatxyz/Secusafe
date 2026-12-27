@@ -1,5 +1,4 @@
 INPUT/
-data/
 docs/
 backend/.venv/
 backend/tests/

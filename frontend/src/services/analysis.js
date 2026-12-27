@@ -1,13 +1,9 @@
-async function scoreBatch(batch) {
-  const response = await fetch('/api/risk', {
-    method:'POST',
-    headers:{'Content-Type':'application/json'},
-    body:JSON.stringify(batch.records.map(row => row.slice(0,8)))
-  })
-  if (response.status === 413) throw Error('Слишком большой файл для анализа. Уменьшите объём данных.')
-  if (!response.headers.get('content-type')?.includes('application/json')) throw Error('Сервис анализа временно недоступен.')
-  const analysis = await response.json()
-  if (!response.ok) throw Error(analysis.error || 'Не удалось рассчитать риск.')
+import {postJson} from './apiClient.js'
+import {riskLabels,riskBand} from '../types/analysis.js'
+
+/** @param {import('../types/analysis.js').Batch} batch */
+export async function scoreBatch(batch) {
+  const analysis = await postJson('/api/risk',batch.records.map(row=>row.slice(0,8)))
   const maxima = Object.create(null)
   for (const row of batch.records) {
     const score = analysis[row[0]].score
@@ -22,8 +18,7 @@ async function scoreBatch(batch) {
   batch.accountRisks = maxima
 }
 
-
-function prepareExport(download, records) {
+export function prepareExport(download, records) {
   const lines = ['transaction_id,risk_score']
   for (const row of records) {
     const id = /[",\r\n]/.test(row[0]) ? '"' + row[0].replaceAll('"','""') + '"' : row[0]
@@ -78,3 +73,5 @@ async function readBatch() {
     sessionStorage.setItem('secusafe.batch',packed)
   return batch
 }
+
+export {encodeBatch, readBatch}
