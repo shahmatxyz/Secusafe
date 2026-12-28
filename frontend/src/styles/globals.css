@@ -440,6 +440,7 @@ body:has(#right[aria-hidden=true]) #trail {right:96px}
 .chatNote {font-size:11px; line-height:1.45; text-align:center; margin:9px 18px 14px}
 .chatAnswer {white-space:pre-wrap; overflow-wrap:anywhere; line-height:1.55; font-size:13px; margin:16px 0 22px}
 .chatAnswer small {display:block; color:#a1dbc9; margin-bottom:6px; font-weight:600}
+.chatDraftLabel {margin-left:8px; color:#aeafb9; opacity:.8; font-size:10px; font-weight:400}
 .chatAnswer a {color:#9ce8d2; text-decoration:underline; text-underline-offset:3px}
 .chatAnswer div {margin-top:10px}
 .chatProgress {padding:8px 18px; font-size:12px; color:#a5e6cf}

@@ -112,6 +112,11 @@ export function createAssistant(panel,toggle,openChat) {
     bubble.className = 'chatAnswer'
     const source = document.createElement('small')
     source.textContent = item.source
+    const draft = document.createElement('span')
+    draft.className = 'chatDraftLabel'
+    draft.textContent = 'ИИ-черновик'
+    draft.title = 'Проверьте ответ по данным'
+    source.append(draft)
     bubble.append(source)
     const refs = new Map(item.references)
     const ids = [...refs.keys()].filter(Boolean).sort((a,b)=>b.length-a.length)
@@ -146,7 +151,7 @@ export function createAssistant(panel,toggle,openChat) {
     let length = 0
     while (walker.nextNode()) {
       const node = walker.currentNode
-      if (node.parentElement.tagName === 'SMALL') continue
+      if (node.parentElement.closest('small')) continue
       const chars = Array.from(node.data)
       chunks.push({node,chars,start:length})
       length += chars.length
