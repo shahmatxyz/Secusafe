@@ -72,7 +72,7 @@ window.addEventListener('pageshow', async () => {
       document.querySelector('#empty').textContent = 'Операция не найдена'
     }
     if (steps.length) {
-      document.querySelector('main h2').textContent = 'Операции цепочки'
+      document.querySelector('main h2').textContent = chainParams.get('order') === 'priority' ? 'Приоритет проверки' : 'Операции цепочки'
       const riskHeader = document.querySelector('th[aria-sort]')
       if (riskHeader) {
         riskHeader.removeAttribute('aria-sort')

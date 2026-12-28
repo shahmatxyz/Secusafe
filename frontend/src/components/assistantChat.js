@@ -68,7 +68,7 @@ export function createAssistant(panel,toggle,openChat) {
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m-7 7 7-7 7 7" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
       </form>
-      <p class="chatNote" role="status">ИИ может ошибаться. Вопрос и данные раздела передаются в Gemini.</p>
+      <p class="chatNote" role="status">ИИ может ошибаться. Вопрос и данные из файла могут передаваться в Gemini.</p>
     </div>`)
   const [dataTab,chatTab] = panel.querySelectorAll('.panelModes button')
   const chat = panel.querySelector('#assistantChat')

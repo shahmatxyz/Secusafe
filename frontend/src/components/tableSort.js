@@ -1,3 +1,4 @@
+import {favoriteButton} from './details.js'
 import {previousView} from './panels.js'
 
 export function configureSort(records, batch, accounts, steps) {
@@ -6,7 +7,7 @@ export function configureSort(records, batch, accounts, steps) {
   const fields = accounts
     ? {id:['По номеру счёта',0],risk:['По макс. риску',1],count:['По числу операций',2]}
     : {risk:['По риску',8],id:['По номеру операции',0],amount:['По сумме',4],date:['По дате',1]}
-  if (steps.length) fields.step = ['По порядку цепочки',null]
+  if (steps.length) fields.step = [new URLSearchParams(location.search).get('order') === 'priority' ? 'По приоритету' : 'По порядку цепочки',null]
   const values = new Map()
   for (const r of records) {
     if (accounts) {
@@ -31,15 +32,10 @@ export function configureSort(records, batch, accounts, steps) {
   }
   const search = controls.querySelector('input')
   const favorites = controls.querySelector('.favorites')
-  const prefix = 'secusafe.marks:' + (accounts ? 'account:' : 'transaction:')
   const entries = Array.from(body.rows, row => {
     const id = row.dataset.id
-    const key = prefix + id
     const cells = Array.from(row.cells, cell => cell.textContent.toLowerCase())
-    const star = document.createElement('button')
-    star.type = 'button'
-    star.className = 'star'
-    star.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path stroke-linejoin="round" d="m12 2 3 6.5 7 1-5 5 1.2 7-6.2-3.4-6.2 3.4 1.2-7-5-5 7-1Z"/></svg>'
+    const star = favoriteButton(id,accounts,filterRows)
     row.cells[0].prepend(star)
     const seen = document.createElement('i')
     seen.className = 'seen'
@@ -47,31 +43,17 @@ export function configureSort(records, batch, accounts, steps) {
     seen.setAttribute('role','img')
     seen.setAttribute('aria-label','Просмотрено')
     row.cells[0].append(seen)
-    function refresh() {
-      const state = sessionStorage.getItem(key) || ''
-      const saved = state.includes('star')
-      star.setAttribute('aria-pressed',saved)
-      star.title = saved ? 'Убрать из избранного' : 'Добавить в избранное'
-      star.setAttribute('aria-label',star.title + ' · ' + id)
-      seen.hidden = !state.includes('seen')
+    const key = star.dataset.mark
+    seen.hidden = !sessionStorage.getItem(key)?.includes('seen')
+    function markViewed() {
+      if (!seen.hidden) return
+      seen.hidden = false
+      sessionStorage.setItem(key,(sessionStorage.getItem(key) || '')+'seen')
     }
-    function update(saved, viewed) {
-      const value = (saved ? 'star' : '') + (viewed ? 'seen' : '')
-      if (value) sessionStorage.setItem(key,value)
-      else sessionStorage.removeItem(key)
-      refresh()
-    }
-    refresh()
-    star.onclick = event => {
-      event.stopPropagation()
-      update(star.getAttribute('aria-pressed') !== 'true', !seen.hidden)
-      filterRows()
-    }
-    row.addEventListener('click', event => {
-      if (!event.target.closest('button') && seen.hidden)
-        update(star.getAttribute('aria-pressed') === 'true',true)
+    row.addEventListener('click',event=>{
+      if (!event.target.closest('button')) markViewed()
     },true)
-    if (row.classList.contains('selected')) update(star.getAttribute('aria-pressed') === 'true',true)
+    if (row.classList.contains('selected')) markViewed()
     return {row,star,cells}
   })
   let message = document.querySelector('#noMatches')

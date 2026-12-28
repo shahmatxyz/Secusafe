@@ -325,7 +325,7 @@ body:has(#right[aria-hidden=false]) #trail {right:calc(var(--right) + 16px)}
 #demo {width:auto; height:auto; margin-top:-10px; padding:10px 16px; background:var(--line); color:#ededf0; font:inherit}
 #demo:hover {background:var(--strong); color:white}
 
-.sortControls input {width:210px; max-width:100%; cursor:text; color-scheme:dark}
+.sortControls input {width:190px; max-width:100%; cursor:text; color-scheme:dark}
 .sortControls input::placeholder {color:#aaaab4}
 #noMatches {text-align:center; color:#bcbcc4; margin:24px auto}
 .teamLinks {position:absolute; inset:auto 10px 14px; display:flex; justify-content:space-evenly}
@@ -444,3 +444,6 @@ body:has(#right[aria-hidden=true]) #trail {right:96px}
 .chatAnswer div {margin-top:10px}
 .chatProgress {padding:8px 18px; font-size:12px; color:#a5e6cf}
 .chatAnswer div a {display:inline-block; padding:4px 0}
+
+.sortControls select {width:158px; padding-inline:6px; text-overflow:ellipsis}
+#right h2 .star {margin:-3px 0 -3px 6px; vertical-align:middle}
