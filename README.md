@@ -15,6 +15,14 @@ Secusafe помогает аналитику решить, какие перев
   <a href="docs/screenshots/sekki-chain.jpg"><img src="docs/screenshots/sekki-chain.jpg" width="48%" alt="Выделенная цепочка переводов и чат с AI-ассистентом Секки"></a>
 </p>
 
+## Видеодемонстрация
+
+<p align="center">
+  <a href="https://www.youtube.com/watch?v=m_jNwRqBXcA"><img src="docs/screenshots/video-thumbnail.jpg" width="80%" alt="Secusafe — видеодемонстрация QUATATHON 2027, TRACE Lite. Смотреть на YouTube"></a>
+</p>
+
+[Смотреть видео на YouTube](https://www.youtube.com/watch?v=m_jNwRqBXcA)
+
 ## Демо за 30 секунд
 
 1. Нажмите **«Загрузить демоданные»**. Приложение прочитает [transactions.csv](data/transactions.csv) и рассчитает оценки.
