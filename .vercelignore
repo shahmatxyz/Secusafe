@@ -1,5 +1,6 @@
 case-materials/
-docs/
+docs/*
+!docs/presentation.pdf
 backend/.venv/
 backend/tests/
 **/__pycache__/

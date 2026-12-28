@@ -1,6 +1,7 @@
 {
   "index.html": "index.html",
   "favicon.svg": "../brand/favicon.svg",
+  "presentation.pdf": "../docs/presentation.pdf",
   "style.css": "src/styles/globals.css",
   "accounts.html": "src/pages/accounts.html",
   "transactions.html": "src/pages/transactions.html",

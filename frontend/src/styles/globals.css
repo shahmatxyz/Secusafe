@@ -329,7 +329,8 @@ body:has(#right[aria-hidden=false]) #trail {right:calc(var(--right) + 16px)}
 .sortControls input::placeholder {color:#aaaab4}
 #noMatches {text-align:center; color:#bcbcc4; margin:24px auto}
 .teamLinks {position:absolute; inset:auto 10px 14px; display:flex; justify-content:space-evenly}
-.teamLinks a {display:flex; width:36px; height:36px; padding:8px; border-radius:8px; color:#bcbcc4}
+.teamLinks a, .teamLinks button {width:36px; min-width:0; height:36px; padding:8px; border-radius:8px; color:#bcbcc4}
+.teamLinks a {display:flex}
 .teamLinks a:hover {background:var(--hover); color:white}
 .teamLinks button:disabled {opacity:.45; cursor:default; background:none; transform:none}
 .teamDialog {width:min(380px,92vw); padding:24px; border:1px solid var(--line); border-radius:16px;

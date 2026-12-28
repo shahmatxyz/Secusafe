@@ -73,6 +73,9 @@ document.querySelector('#left nav').insertAdjacentHTML('afterend', `
     <button disabled title="Видео пока не опубликовано" aria-label="YouTube — видео пока не опубликовано">
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="5" width="21" height="14" rx="4"/><path fill="currentColor" stroke="none" d="M10 8.5v7l6-3.5z"/></svg>
     </button>
+    <a href="presentation.pdf" target="_blank" rel="noopener" aria-label="Презентация PDF" title="Открыть презентацию (PDF)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path stroke-linejoin="round" d="M6 2h8l5 5v15H6zM14 2v5h5M9 12h7M9 16h7"/></svg>
+    </a>
     <button id="contacts" aria-haspopup="dialog" title="Контакты команды" aria-label="Контакты команды">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path stroke-linejoin="round" d="M4 3h4l2 5-3 2a16 16 0 0 0 7 7l2-3 5 2v4q0 2-3 1A20 20 0 0 1 3 6q-.5-3 1-3Z"/></svg>
     </button>

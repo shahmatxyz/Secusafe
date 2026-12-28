@@ -2,7 +2,7 @@
 
 # Secusafe
 
-[Открыть демо](https://secusafe-app.vercel.app/) · [Исходные операции](data/transactions.csv) · [Оценки риска](results.csv) · [Описание алгоритма](docs/risk_algorithm.md)
+[Открыть демо](https://secusafe-app.vercel.app/) · [Исходные операции](data/transactions.csv) · [Оценки риска](results.csv) · [Описание алгоритма](docs/risk_algorithm.md) · [Презентация (PDF)](docs/presentation.pdf)
 
 Secusafe помогает аналитику решить, какие переводы проверить в первую очередь. Для каждой операции приложение показывает оценку риска, факторы расчёта и связи между счетами.
 
