@@ -1,3 +1,5 @@
+<img src="brand/banner.svg" alt="Secusafe — анализ рисков и связей транзакций" width="100%">
+
 # Secusafe
 
 [Открыть демо](https://secusafe-app.vercel.app/) · [Исходные операции](data/transactions.csv) · [Оценки риска](results.csv) · [Описание алгоритма](docs/risk_algorithm.md)
